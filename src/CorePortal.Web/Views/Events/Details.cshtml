@@ -1,21 +1,68 @@
 @model EventDetailsViewModel
 @{ ViewData["Title"] = Model.Event.Title; }
-<a asp-action="Index" class="d-inline-block mb-3">Etkinliklere dön</a>
-<h1>@Model.Event.Title</h1>
-<p class="text-muted">@Model.Event.StartsAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") · @Model.Event.Location</p>
-<p class="preserve-lines">@Model.Event.Description</p>
-<p>Kontenjan: @Model.Occupied / @Model.Event.Capacity</p>
-@if (Model.Status.HasValue) {
-    <div class="alert alert-secondary" role="status" data-application-status="@Model.Status">
-        Başvuru durumunuz: <strong>@Model.Status.Value.Label()</strong>.
-        <a asp-controller="Profile" asp-action="Index">Başvurularımı görüntüle</a>
+
+<div class="mb-4">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
+        <span>&larr;</span>
+        <span>Etkinliklere dön</span>
+    </a>
+</div>
+
+<div class="card p-4 p-md-5 mb-4 position-relative overflow-hidden">
+    <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="racing-badge">
+            <span class="racing-badge-dot"></span>
+            <span>@Model.Event.StartsAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+        </span>
+        <span class="badge text-bg-secondary font-monospace">@Model.Event.Location</span>
     </div>
-} else if (Model.Event.StartsAt <= DateTime.UtcNow) {
-    <p class="text-muted">Etkinlik başladığı için yeni başvuru alınmıyor.</p>
-} else if (Model.Occupied >= Model.Event.Capacity) {
-    <p class="text-muted">Etkinliğin kontenjanı doldu.</p>
-} else if (User.Identity?.IsAuthenticated == true) {
-    <form asp-action="Register" asp-route-id="@Model.Event.Id" method="post"><button class="btn btn-primary">Etkinliğe başvur</button></form>
-} else {
-    <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Events", new { id = Model.Event.Id })" class="btn btn-primary">Başvurmak için giriş yap</a>
-}
+
+    <h1 class="display-4 fw-bold mb-2">@Model.Event.Title</h1>
+    <p class="text-muted mb-4">@Model.Event.StartsAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") · @Model.Event.Location</p>
+
+    <div class="border-top border-secondary border-opacity-25 pt-4 mb-4">
+        <h3 class="h6 text-uppercase text-muted letter-spacing-1 mb-2">Etkinlik Açıklaması</h3>
+        <p class="preserve-lines text-light lead fs-6">@Model.Event.Description</p>
+    </div>
+
+    <div class="card p-3 bg-dark border border-secondary border-opacity-25 mb-4 col-lg-6">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="text-muted small">Kontenjan Durumu:</span>
+            <strong class="text-info font-monospace">Kontenjan: @Model.Occupied / @Model.Event.Capacity</strong>
+        </div>
+        <div class="progress" style="height: 6px; background-color: rgba(255, 255, 255, 0.1);">
+            @{
+                var percent = Model.Event.Capacity > 0 ? Math.Min(100, (int)((double)Model.Occupied / Model.Event.Capacity * 100)) : 0;
+            }
+            <div class="progress-bar bg-info" role="progressbar" style="width: @(percent)%;" aria-valuenow="@Model.Occupied" aria-valuemin="0" aria-valuemax="@Model.Event.Capacity"></div>
+        </div>
+    </div>
+
+    @if (Model.Status.HasValue) {
+        <div class="alert alert-secondary d-flex align-items-center justify-content-between flex-wrap gap-2" role="status" data-application-status="@Model.Status">
+            <div>
+                <span>⚡ Başvuru durumunuz: </span>
+                <strong class="text-info">@Model.Status.Value.Label()</strong>.
+            </div>
+            <a asp-controller="Profile" asp-action="Index" class="btn btn-sm btn-outline-primary">Başvurularımı görüntüle</a>
+        </div>
+    } else if (Model.Event.StartsAt <= DateTime.UtcNow) {
+        <p class="text-muted">Etkinlik başladığı için yeni başvuru alınmıyor.</p>
+    } else if (Model.Occupied >= Model.Event.Capacity) {
+        <p class="text-muted">Etkinliğin kontenjanı doldu.</p>
+    } else if (User.Identity?.IsAuthenticated == true) {
+        <form asp-action="Register" asp-route-id="@Model.Event.Id" method="post">
+            <button class="btn btn-primary px-4 py-2">
+                <span>Etkinliğe başvur</span>
+                <span>&rarr;</span>
+            </button>
+        </form>
+    } else {
+        <div>
+            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Events", new { id = Model.Event.Id })" class="btn btn-primary px-4 py-2">
+                <span>Başvurmak için giriş yap</span>
+                <span>&rarr;</span>
+            </a>
+        </div>
+    }
+</div>

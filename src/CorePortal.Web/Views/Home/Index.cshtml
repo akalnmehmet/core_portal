@@ -3,31 +3,106 @@
 }
 
 @model HomeViewModel
-<div class="py-5">
-    <h1 class="display-4 fw-bold">CORE Portal</h1>
-    <p class="lead">Topluluk etkinlikleri, Ar-Ge takımları ve projeleri tek yerde.</p>
-    <a class="btn btn-primary me-2" asp-controller="Events" asp-action="Index">Etkinlikleri gör</a>
-    <a class="btn btn-outline-primary" asp-controller="Teams" asp-action="Index">Takımları keşfet</a>
+
+<!-- Hero Section ITU Racing Style -->
+<div class="py-5 mb-4 position-relative">
+    <div class="racing-badge mb-3">
+        <span class="racing-badge-dot"></span>
+        <span>MÜHENDİSLİK &amp; AR-GE TEKNOLOJİLERİ</span>
+    </div>
+    <h1 class="display-3 fw-bold mb-3">CORE PORTAL</h1>
+    <p class="lead text-muted col-lg-8 fs-5 mb-4">
+        Topluluk etkinlikleri, Ar-Ge takımları ve projeleri tek yerde.
+    </p>
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a class="btn btn-primary px-4 py-2" asp-controller="Events" asp-action="Index">
+            <span>Etkinlikleri gör</span>
+            <span>&rarr;</span>
+        </a>
+        <a class="btn btn-outline-primary px-4 py-2" asp-controller="Teams" asp-action="Index">
+            <span>Takımları keşfet</span>
+        </a>
+    </div>
+    <p class="text-muted small">
+        <a asp-action="About" class="text-decoration-none">CORE hakkında</a> · 
+        <a asp-controller="Announcements" asp-action="Index" class="text-decoration-none">Tüm duyurular</a>
+    </p>
 </div>
-<p><a asp-action="About">CORE hakkında</a> · <a asp-controller="Announcements" asp-action="Index">Tüm duyurular</a></p>
+
+<!-- Community Stats Strip -->
 <div class="row g-3 mb-5" aria-label="Topluluk özeti">
-    <div class="col-sm-4"><div class="card card-body"><strong class="h3">@Model.Teams</strong>Ar-Ge takımı</div></div>
-    <div class="col-sm-4"><div class="card card-body"><strong class="h3">@Model.Projects</strong>Proje</div></div>
-    <div class="col-sm-4"><div class="card card-body"><strong class="h3">@Model.UpcomingEvents</strong>Yaklaşan etkinlik</div></div>
+    <div class="col-sm-4">
+        <div class="racing-stat-card">
+            <div class="racing-stat-number">@Model.Teams</div>
+            <div class="racing-stat-label">Ar-Ge takımı</div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="racing-stat-card">
+            <div class="racing-stat-number">@Model.Projects</div>
+            <div class="racing-stat-label">Proje</div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="racing-stat-card">
+            <div class="racing-stat-number">@Model.UpcomingEvents</div>
+            <div class="racing-stat-label">Yaklaşan etkinlik</div>
+        </div>
+    </div>
 </div>
-<h2>Son duyurular</h2>
+
+<!-- Announcements -->
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="h3 mb-0">Son duyurular</h2>
+    <a asp-controller="Announcements" asp-action="Index" class="btn btn-sm btn-outline-secondary">Tümünü İncele &rarr;</a>
+</div>
 <div class="row g-3 mb-5">
 @foreach (var item in Model.Announcements) {
-    <div class="col-md-4"><article class="card card-body h-100">
-        <h3 class="h5"><a asp-controller="Announcements" asp-action="Details" asp-route-id="@item.Id">@item.Title</a></h3>
-        <p class="text-muted">@item.PublishedAt.ToLocalTime().ToString("dd.MM.yyyy")</p>
-        <p class="text-preview">@(item.Content.Length > 180 ? item.Content[..180] + "…" : item.Content)</p>
-    </article></div>
+    <div class="col-md-4">
+        <article class="card h-100">
+            <div class="card-body d-flex flex-column">
+                <div class="racing-badge mb-2" style="font-size: 0.65rem;">
+                    <span>@item.PublishedAt.ToLocalTime().ToString("dd.MM.yyyy")</span>
+                </div>
+                <h3 class="h5 mb-2">
+                    <a asp-controller="Announcements" asp-action="Details" asp-route-id="@item.Id" class="text-white text-decoration-none">@item.Title</a>
+                </h3>
+                <p class="text-preview small flex-grow-1">@(item.Content.Length > 180 ? item.Content[..180] + "…" : item.Content)</p>
+                <div class="pt-2 mt-auto border-top border-secondary border-opacity-25">
+                    <a asp-controller="Announcements" asp-action="Details" asp-route-id="@item.Id" class="small text-info text-decoration-none fw-semibold">Detayı Oku &rarr;</a>
+                </div>
+            </div>
+        </article>
+    </div>
 }
 </div>
-@if (Model.Announcements.Count == 0) { <p>Henüz duyuru yayımlanmadı.</p> }
-<h2>Sıradaki etkinlikler</h2>
+@if (Model.Announcements.Count == 0) { <p class="empty-state">Henüz duyuru yayımlanmadı.</p> }
+
+<!-- Events -->
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h2 class="h3 mb-0">Sıradaki etkinlikler</h2>
+    <a asp-controller="Events" asp-action="Index" class="btn btn-sm btn-outline-secondary">Tüm Etkinlikler &rarr;</a>
+</div>
+<div class="row g-3 mb-4">
 @foreach (var item in Model.Events) {
-    <article class="card card-body mb-3"><h3 class="h5"><a asp-controller="Events" asp-action="Details" asp-route-id="@item.Id">@item.Title</a></h3><p class="mb-0">@item.StartsAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") · @item.Location</p></article>
+    <div class="col-12">
+        <article class="card">
+            <div class="card-body d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                <div>
+                    <span class="racing-badge mb-2">
+                        <span>@item.StartsAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                    </span>
+                    <h3 class="h5 mb-1">
+                        <a asp-controller="Events" asp-action="Details" asp-route-id="@item.Id" class="text-white text-decoration-none">@item.Title</a>
+                    </h3>
+                    <p class="mb-0 text-muted small">@item.StartsAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") · @item.Location</p>
+                </div>
+                <div>
+                    <a asp-controller="Events" asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">İncele ve Kaydol</a>
+                </div>
+            </div>
+        </article>
+    </div>
 }
-@if (Model.Events.Count == 0) { <p>Yeni etkinlikler yayımlandığında burada görünecek.</p> }
+</div>
+@if (Model.Events.Count == 0) { <p class="empty-state">Yeni etkinlikler yayımlandığında burada görünecek.</p> }

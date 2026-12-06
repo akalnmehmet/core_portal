@@ -1,6 +1,38 @@
 @model Project
 @{ ViewData["Title"] = Model.Name; }
-<a asp-action="Index" class="d-inline-block mb-3">Projelere dön</a>
-<h1>@Model.Name</h1><p class="text-muted"><a asp-controller="Teams" asp-action="Details" asp-route-id="@Model.TeamId">@Model.Team.Name</a> · @Model.Status</p>
-<p class="preserve-lines">@Model.Summary</p>
-@if (!string.IsNullOrWhiteSpace(Model.GitHubUrl)) { <a href="@Model.GitHubUrl" target="_blank" rel="noopener noreferrer">GitHub deposu</a> }
+
+<div class="mb-4">
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
+        <span>&larr;</span>
+        <span>Projelere dön</span>
+    </a>
+</div>
+
+<div class="card p-4 p-md-5 position-relative overflow-hidden">
+    <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="racing-badge">
+            <span class="racing-badge-dot"></span>
+            <span>@Model.Team.Name</span>
+        </span>
+        <span class="badge text-bg-secondary">@Model.Status</span>
+    </div>
+
+    <h1 class="display-4 fw-bold mb-2">@Model.Name</h1>
+    <p class="text-muted mb-4">
+        Bağlı Takım: <a asp-controller="Teams" asp-action="Details" asp-route-id="@Model.TeamId" class="text-info">@Model.Team.Name</a> · @Model.Status
+    </p>
+
+    <div class="border-top border-secondary border-opacity-25 pt-4 mb-4">
+        <h3 class="h6 text-uppercase text-muted letter-spacing-1 mb-2">Proje Özeti ve Teknik Kapsam</h3>
+        <p class="preserve-lines text-light lead fs-6">@Model.Summary</p>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.GitHubUrl)) {
+        <div class="mt-2">
+            <a href="@Model.GitHubUrl" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary">
+                <span>GitHub deposu</span>
+                <span>&rarr;</span>
+            </a>
+        </div>
+    }
+</div>

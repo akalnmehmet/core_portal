@@ -1,10 +1,45 @@
 @model TeamApplicationForm
 @{ ViewData["Title"] = "Takıma başvur"; }
-<h1>@ViewBag.Team.Name takımına başvur</h1>
-<form method="post" class="col-md-8">
-    <div asp-validation-summary="All" class="text-danger"></div>
-    <div class="mb-3"><label asp-for="Motivation" class="form-label">Motivasyonunuz</label><textarea asp-for="Motivation" class="form-control" rows="5"></textarea><span asp-validation-for="Motivation" class="text-danger"></span></div>
-    <div class="mb-3"><label asp-for="Skills" class="form-label">Yetkinlikleriniz</label><textarea asp-for="Skills" class="form-control" rows="3"></textarea><span asp-validation-for="Skills" class="text-danger"></span></div>
-    <button class="btn btn-primary">Başvuruyu gönder</button>
-</form>
+
+<div class="mb-4">
+    <a asp-action="Details" asp-route-id="@ViewBag.Team.Id" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
+        <span>&larr;</span>
+        <span>Takım detayına dön</span>
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card p-4 p-md-5">
+            <div class="racing-badge mb-3">
+                <span class="racing-badge-dot"></span>
+                <span>CREW CADET APPLICATION</span>
+            </div>
+            <h1 class="display-6 fw-bold mb-2">@ViewBag.Team.Name</h1>
+            <p class="text-muted small mb-4">Takım bünyesinde Ar-Ge ve yarışma projelerinde görev almak için formu eksiksiz doldurun.</p>
+
+            <form method="post">
+                <div asp-validation-summary="All" class="alert alert-danger p-2 small mb-3" role="alert"></div>
+                
+                <div class="mb-3">
+                    <label asp-for="Motivation" class="form-label">Motivasyonunuz</label>
+                    <textarea asp-for="Motivation" class="form-control" rows="5" placeholder="Neden bu takıma katılmak istiyorsunuz? Beklentileriniz ve hedefleriniz nelerdir? (En az 20 karakter)"></textarea>
+                    <span asp-validation-for="Motivation" class="text-danger small"></span>
+                </div>
+                
+                <div class="mb-4">
+                    <label asp-for="Skills" class="form-label">Yetkinlikleriniz</label>
+                    <textarea asp-for="Skills" class="form-control" rows="3" placeholder="Yazılım dilleri, CAD araçları, donanım veya takım çalışması tecrübeleriniz..."></textarea>
+                    <span asp-validation-for="Skills" class="text-danger small"></span>
+                </div>
+                
+                <button class="btn btn-primary px-4 py-2">
+                    <span>Başvuruyu gönder</span>
+                    <span>&rarr;</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

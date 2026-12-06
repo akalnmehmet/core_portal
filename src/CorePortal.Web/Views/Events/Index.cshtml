@@ -1,15 +1,60 @@
 @model IReadOnlyList<Event>
 @{ ViewData["Title"] = "Etkinlikler"; }
-<h1>Etkinlikler</h1>
-<form method="get" class="row g-2 mb-4 align-items-end" role="search">
-    <div class="col-md-5"><label for="q" class="form-label">Etkinliklerde ara</label><input id="q" name="q" value="@ViewBag.Query" maxlength="200" class="form-control" placeholder="Başlık veya konum" /></div>
-    <div class="col-md-4"><label for="period" class="form-label">Tarih aralığı</label><select id="period" name="period" class="form-select"><option value="">Tümü</option><option value="upcoming" selected="@(ViewBag.Period == "upcoming")">Yaklaşan etkinlikler</option><option value="past" selected="@(ViewBag.Period == "past")">Geçmiş etkinlikler</option></select></div>
-    <div class="col-md-auto"><button class="btn btn-primary">Filtrele</button> <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a></div>
-</form>
+
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+    <div>
+        <div class="racing-badge mb-2">
+            <span class="racing-badge-dot"></span>
+            <span>CALENDAR &amp; WORKSHOPS</span>
+        </div>
+        <h1 class="display-5 fw-bold mb-1">Etkinlikler</h1>
+        <p class="text-muted mb-0">Teknik atölyeler, seminerler, yarışma hazırlıkları ve topluluk buluşmaları.</p>
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <form method="get" class="row g-3 align-items-end" role="search">
+        <div class="col-md-5">
+            <label for="q" class="form-label">Etkinliklerde ara</label>
+            <input id="q" name="q" value="@ViewBag.Query" maxlength="200" class="form-control" placeholder="Başlık veya konum..." />
+        </div>
+        <div class="col-md-4">
+            <label for="period" class="form-label">Tarih aralığı</label>
+            <select id="period" name="period" class="form-select">
+                <option value="">Tümü</option>
+                <option value="upcoming" selected="@(ViewBag.Period == "upcoming")">Yaklaşan etkinlikler</option>
+                <option value="past" selected="@(ViewBag.Period == "past")">Geçmiş etkinlikler</option>
+            </select>
+        </div>
+        <div class="col-md-auto d-flex gap-2">
+            <button class="btn btn-primary">Filtrele</button> 
+            <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+        </div>
+    </form>
+</div>
+
+<div class="row g-4">
 @foreach (var item in Model) {
-    <div class="card mb-3"><div class="card-body">
-        <h2 class="h5">@item.Title</h2><p>@item.StartsAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") · @item.Location</p>
-        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-primary">Detay ve başvuru</a>
-    </div></div>
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body p-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                <div>
+                    <span class="racing-badge mb-2">
+                        <span class="racing-badge-dot"></span>
+                        <span>@item.StartsAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                    </span>
+                    <h2 class="h4 card-title fw-bold text-white mb-2">@item.Title</h2>
+                    <p class="text-muted small mb-0">@item.StartsAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") · @item.Location</p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-primary">
+                        <span>Detay ve başvuru</span>
+                        <span>&rarr;</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
 }
-@if (Model.Count == 0) { <p class="empty-state">Bu filtrelerde etkinlik bulunamadı.</p> }
+</div>
+@if (Model.Count == 0) { <p class="empty-state mt-4">Bu filtrelerde etkinlik bulunamadı.</p> }

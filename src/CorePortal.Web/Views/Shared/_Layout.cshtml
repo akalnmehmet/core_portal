@@ -4,7 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - CORE Portal</title>
-    <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/CorePortal.Web.styles.css" asp-append-version="true" />
@@ -17,42 +19,72 @@
     }
     <a class="visually-hidden-focusable skip-link" href="#main-content">İçeriğe geç</a>
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-            <div class="container-fluid">
-                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">CORE Portal</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navigation" aria-controls="main-navigation"
+        <nav class="navbar navbar-expand-lg navbar-dark racing-navbar sticky-top mb-4">
+            <div class="container-fluid px-lg-4">
+                <a class="navbar-brand racing-brand" asp-controller="Home" asp-action="Index">
+                    <span class="racing-brand-dot"></span>
+                    <span>CORE // PORTAL</span>
+                    <span class="racing-brand-badge d-none d-sm-inline">R&amp;D TEAMS</span>
+                </a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#main-navigation" aria-controls="main-navigation"
                         aria-expanded="false" aria-label="Menüyü aç veya kapat">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div id="main-navigation" class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                    <ul class="navbar-nav ms-lg-3 flex-grow-1">
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Teams" asp-action="Index">Takımlar</a>
                         </li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Projects" asp-action="Index">Projeler</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Events" asp-action="Index">Etkinlikler</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Announcements" asp-action="Index">Duyurular</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="About">Hakkımızda</a></li>
-                        @if (User.IsInRole("Admin")) { <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Index">Yönetim</a></li> }
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Projects" asp-action="Index">Projeler</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Events" asp-action="Index">Etkinlikler</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Announcements" asp-action="Index">Duyurular</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="About">Hakkımızda</a>
+                        </li>
+                        @if (User.IsInRole("Admin")) {
+                            <li class="nav-item">
+                                <a class="nav-link text-warning" asp-controller="Admin" asp-action="Index">Yönetim</a>
+                            </li>
+                        }
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main id="main-content" class="pb-3">
-            @if (TempData["Message"] is string message) { <div class="alert alert-info" role="status">@message</div> }
+    <div class="container px-3 px-md-4">
+        <main id="main-content" class="pb-4">
+            @if (TempData["Message"] is string message) {
+                <div class="alert alert-info d-flex align-items-center gap-2" role="status">
+                    <span>⚡</span>
+                    <div>@message</div>
+                </div>
+            }
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted mt-5">
-        <div class="container">
-            &copy; 2026 CORE Portal
+    <footer class="racing-footer mt-auto">
+        <div class="container px-3 px-md-4">
+            <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 text-center text-md-start">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="racing-brand-dot"></span>
+                    <strong class="text-white">CORE PORTAL</strong>
+                    <span class="text-muted">· Community of Research &amp; Events</span>
+                </div>
+                <div class="text-muted small">
+                    BLM4581 Ağ Tabanlı Teknolojiler ve Uygulamaları · &copy; 2026 CORE Dev
+                </div>
+            </div>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

@@ -1,9 +1,47 @@
 @model IReadOnlyList<Team>
 @{ ViewData["Title"] = "Takım yönetimi"; }
-<h1>Takım yönetimi</h1><a asp-action="CreateTeam" class="btn btn-primary mb-3">Yeni takım</a>
-<table class="table"><thead><tr><th>Ad</th><th>Alan</th><th>Kuruluş</th><th></th></tr></thead><tbody>
-@foreach (var team in Model) { <tr><td>@team.Name</td><td>@team.Field</td><td>@team.FoundedYear</td><td>
-    <a asp-action="EditTeam" asp-route-id="@team.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
-    <form asp-action="DeleteTeam" asp-route-id="@team.Id" method="post" class="d-inline" onsubmit="return confirm('Takım ve bağlı projeler silinsin mi?')"><button class="btn btn-sm btn-outline-danger">Sil</button></form>
-</td></tr> }
-</tbody></table>
+
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+    <div>
+        <div class="racing-badge mb-2">
+            <span class="racing-badge-dot"></span>
+            <span>R&amp;D FLEET MANAGEMENT</span>
+        </div>
+        <h1 class="display-5 fw-bold mb-1">Takım yönetimi</h1>
+        <p class="text-muted mb-0">Ar-Ge ve yarışma takımları ekleme, düzenleme ve silme.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="CreateTeam" class="btn btn-primary">Yeni takım</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Yönetim paneli</a>
+    </div>
+</div>
+
+<div class="card p-0 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Ad</th>
+                    <th>Alan</th>
+                    <th>Kuruluş</th>
+                    <th class="action-cell"></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var team in Model) { 
+                <tr>
+                    <td><strong class="text-white">@team.Name</strong></td>
+                    <td><span class="racing-badge">@team.Field</span></td>
+                    <td class="font-monospace text-muted">@team.FoundedYear</td>
+                    <td class="action-cell">
+                        <a asp-action="EditTeam" asp-route-id="@team.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <form asp-action="DeleteTeam" asp-route-id="@team.Id" method="post" class="d-inline" onsubmit="return confirm('Takım ve bağlı projeler silinsin mi?')">
+                            <button class="btn btn-sm btn-outline-danger">Sil</button>
+                        </form>
+                    </td>
+                </tr> 
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

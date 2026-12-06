@@ -1,12 +1,103 @@
-@{ ViewData["Title"] = "CORE hakkında"; }
-<article class="col-lg-9">
-<h1>CORE hakkında</h1>
-<p class="lead">CORE — Community of Research &amp; Events — araştırmayı, birlikte üretmeyi ve paylaşmayı bir araya getiren öğrenci topluluğudur.</p>
-<h2 class="h4 mt-4">Vizyonumuz</h2>
-<p>Öğrencilerin teknik bilgisini gerçek projelerle geliştirebildiği, farklı deneyimlerden öğrenebildiği ve ortak hedefler etrafında bir araya gelebildiği bir çalışma ortamı oluşturmak.</p>
-<h2 class="h4 mt-4">Neler yapıyoruz</h2>
-<p>Ar-Ge ve yarışma takımlarında proje üretir; teknik eğitimler, atölyeler ve topluluk etkinlikleriyle deneyim paylaşırız.</p>
-<h2 class="h4 mt-4">Nasıl katılabilirsin</h2>
-<p>Hesap oluşturup ilgilendiğin takıma motivasyon ve yetkinliklerinle başvurabilir, yaklaşan etkinliklere kayıt olabilirsin. Başvurularının durumunu profilinden takip edebilirsin.</p>
-<a asp-controller="Teams" asp-action="Index" class="btn btn-primary">Takımları incele</a>
-</article>
+@{ ViewData["Title"] = "Hakkımızda - CORE Portal"; }
+<div class="row justify-content-center">
+    <article class="col-lg-10">
+        <header class="mb-5">
+            <div class="racing-badge mb-3">
+                <span class="racing-badge-dot"></span>
+                <span>COMMUNITY OF RESEARCH &amp; EVENTS // CORE</span>
+            </div>
+            <h1 class="display-4 fw-bold mb-3">CORE Hakkında</h1>
+            <p class="lead text-muted fs-5">
+                CORE, üniversite bünyesinde faaliyet gösteren; araştırmayı, birlikte üretmeyi ve paylaşmayı merkeze alan öncü bir öğrenci topluluğudur.
+            </p>
+        </header>
+
+        <section class="card p-4 p-md-5 mb-4">
+            <h2 class="h4 text-white mb-3">🎯 Vizyonumuz ve Misyonumuz</h2>
+            <p class="text-secondary lead fs-6 mb-4">
+                Öğrencilerin teorik mühendislik ve yazılım bilgilerini gerçek Ar-Ge projeleri ve ulusal/uluslararası teknoloji yarışmalarıyla somutlaştırmalarını sağlamak; multidisipliner bir çalışma kültürü yaratarak ortak hedefler etrafında geleceğin mühendislerini ve liderlerini yetiştirmektir.
+            </p>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="p-3 rounded bg-dark border border-secondary border-opacity-25 h-100">
+                        <h3 class="h6 fw-bold text-info mb-2">🔬 Ar-Ge ve Teknoloji</h3>
+                        <p class="small text-muted mb-0">Otonom sistemler, İHA ve model uydu gibi yüksek teknoloji odaklı yarışma takımları.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded bg-dark border border-secondary border-opacity-25 h-100">
+                        <h3 class="h6 fw-bold text-info mb-2">📚 Teknik Eğitimler</h3>
+                        <p class="small text-muted mb-0">ASP.NET Core, yapay zeka, gömülü sistemler ve modern web teknolojileri atölyeleri.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3 rounded bg-dark border border-secondary border-opacity-25 h-100">
+                        <h3 class="h6 fw-bold text-info mb-2">🤝 Topluluk &amp; Paylaşım</h3>
+                        <p class="small text-muted mb-0">Öğrencilerin projelerini sergileyebileceği hackathonlar, seminerler ve networking etkinlikleri.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card p-4 p-md-5 mb-4">
+            <h2 class="h4 text-white mb-4">🚀 Faaliyet Alanlarımız</h2>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="border-start border-3 border-info ps-3">
+                        <h5 class="text-white mb-1">🤖 Otonom Sistemler &amp; Robotik</h5>
+                        <p class="text-muted small mb-0">Görsel algılama, ROS tabanlı rota planlama ve otonom kara araçları geliştirme çalışmaları.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="border-start border-3 border-info ps-3">
+                        <h5 class="text-white mb-1">✈️ İnsansız Hava Araçları (İHA)</h5>
+                        <p class="text-muted small mb-0">Aviyonik sistemler, aerodinamik tasarım ve otonom uçuş/görev icra edebilen sabit/döner kanat İHA sistemleri.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="border-start border-3 border-info ps-3">
+                        <h5 class="text-white mb-1">🛰️ Model Uydu &amp; Uzay Teknolojileri</h5>
+                        <p class="text-muted small mb-0">CanSat yarışmaları için telemetri aktarımı, ayrılma mekanizmaları ve yer istasyonu yazılımları.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="border-start border-3 border-info ps-3">
+                        <h5 class="text-white mb-1">💻 Yazılım &amp; Yapay Zeka</h5>
+                        <p class="text-muted small mb-0">Modern web platformları, REST API servisleri ve açık kaynak topluluk yazılımları.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card p-4 p-md-5 mb-4" style="border-color: rgba(56, 189, 248, 0.4);">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                <h2 class="h4 text-white mb-0">👥 Proje Geliştirici Ekibi (CORE Dev)</h2>
+                <span class="badge text-bg-secondary">BLM4581 Ağ Tabanlı Teknolojiler ve Uygulamaları</span>
+            </div>
+            <p class="text-muted">
+                Bu platform, <strong>BLM4581 Ağ Tabanlı Teknolojiler ve Uygulamaları Dönem Projesi</strong> kapsamında CORE öğrenci topluluğunun tüm süreçlerini dijitalleştirmek amacıyla geliştirilmiştir.
+            </p>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <div class="p-3 rounded bg-dark border border-secondary border-opacity-25">
+                        <h3 class="h6 fw-bold text-white mb-1">Mehmet AKALIN</h3>
+                        <p class="text-muted small mb-1">Öğrenci No: <strong class="text-light">22290882</strong></p>
+                        <p class="text-muted small mb-0">GitHub: <a href="https://github.com/akalnmehmet" target="_blank" rel="noopener" class="text-info">@@akalnmehmet</a></p>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="p-3 rounded bg-dark border border-secondary border-opacity-25">
+                        <h3 class="h6 fw-bold text-white mb-1">Mehmet Tarık ÖZCAN</h3>
+                        <p class="text-muted small mb-1">Öğrenci No: <strong class="text-light">22290436</strong></p>
+                        <p class="text-muted small mb-0">GitHub: <a href="https://github.com/mtarikozcan" target="_blank" rel="noopener" class="text-info">@@mtarikozcan</a></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="d-flex gap-2">
+            <a asp-controller="Teams" asp-action="Index" class="btn btn-primary">Takımları Keşfet</a>
+            <a asp-controller="Events" asp-action="Index" class="btn btn-outline-primary">Etkinliklere Göz At</a>
+        </div>
+    </article>
+</div>

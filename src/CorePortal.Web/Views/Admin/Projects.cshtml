@@ -1,9 +1,47 @@
 @model IReadOnlyList<Project>
 @{ ViewData["Title"] = "Proje yönetimi"; }
-<h1>Proje yönetimi</h1><a asp-action="CreateProject" class="btn btn-primary mb-3">Yeni proje</a>
-<table class="table"><thead><tr><th>Ad</th><th>Takım</th><th>Durum</th><th></th></tr></thead><tbody>
-@foreach (var project in Model) { <tr><td>@project.Name</td><td>@project.Team.Name</td><td>@project.Status</td><td>
-    <a asp-action="EditProject" asp-route-id="@project.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
-    <form asp-action="DeleteProject" asp-route-id="@project.Id" method="post" class="d-inline" onsubmit="return confirm('Proje silinsin mi?')"><button class="btn btn-sm btn-outline-danger">Sil</button></form>
-</td></tr> }
-</tbody></table>
+
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+    <div>
+        <div class="racing-badge mb-2">
+            <span class="racing-badge-dot"></span>
+            <span>PROJECT INVENTORY</span>
+        </div>
+        <h1 class="display-5 fw-bold mb-1">Proje yönetimi</h1>
+        <p class="text-muted mb-0">Teknik projelerin takımı, durumu ve detayları.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="CreateProject" class="btn btn-primary">Yeni proje</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Yönetim paneli</a>
+    </div>
+</div>
+
+<div class="card p-0 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Ad</th>
+                    <th>Takım</th>
+                    <th>Durum</th>
+                    <th class="action-cell"></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var project in Model) { 
+                <tr>
+                    <td><strong class="text-white">@project.Name</strong></td>
+                    <td><span class="racing-badge">@project.Team.Name</span></td>
+                    <td><span class="badge text-bg-secondary">@project.Status</span></td>
+                    <td class="action-cell">
+                        <a asp-action="EditProject" asp-route-id="@project.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <form asp-action="DeleteProject" asp-route-id="@project.Id" method="post" class="d-inline" onsubmit="return confirm('Proje silinsin mi?')">
+                            <button class="btn btn-sm btn-outline-danger">Sil</button>
+                        </form>
+                    </td>
+                </tr> 
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

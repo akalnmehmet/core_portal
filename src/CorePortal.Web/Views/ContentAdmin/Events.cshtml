@@ -1,13 +1,54 @@
 @model IReadOnlyList<Event>
 @{ ViewData["Title"] = "Etkinlik yönetimi"; }
-<h1>Etkinlik yönetimi</h1>
-<div class="d-flex flex-wrap gap-2 mb-3"><a asp-action="CreateEvent" class="btn btn-primary">Yeni etkinlik</a><a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary">Yönetim paneli</a></div>
-<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Etkinlik</th><th>Tarih</th><th>Kontenjan</th><th>İşlemler</th></tr></thead><tbody>
-@foreach (var item in Model) {
-<tr><td>@item.Title</td><td>@item.StartsAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td><td>@item.Registrations.Count(x => x.Status != ApplicationStatus.Rejected) / @item.Capacity</td><td class="action-cell">
-<a asp-action="EditEvent" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
-<form asp-action="DeleteEvent" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Etkinlik ve tüm başvuruları silinsin mi?')"><button class="btn btn-sm btn-outline-danger">Sil</button></form>
-</td></tr>
-}
-</tbody></table></div>
-@if (Model.Count == 0) { <p class="empty-state">Henüz etkinlik eklenmedi.</p> }
+
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+    <div>
+        <div class="racing-badge mb-2">
+            <span class="racing-badge-dot"></span>
+            <span>EVENT OPERATIONS</span>
+        </div>
+        <h1 class="display-5 fw-bold mb-1">Etkinlik yönetimi</h1>
+        <p class="text-muted mb-0">Etkinlik planlama, kontenjan ve takvim yönetimi.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="CreateEvent" class="btn btn-primary">Yeni etkinlik</a>
+        <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary">Yönetim paneli</a>
+    </div>
+</div>
+
+<div class="card p-0 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Etkinlik</th>
+                    <th>Tarih</th>
+                    <th>Kontenjan</th>
+                    <th class="action-cell">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model) {
+                <tr>
+                    <td><strong class="text-white">@item.Title</strong></td>
+                    <td class="font-monospace text-muted">@item.StartsAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>
+                        <span class="badge text-bg-secondary font-monospace">
+                            @item.Registrations.Count(x => x.Status != ApplicationStatus.Rejected) / @item.Capacity
+                        </span>
+                    </td>
+                    <td class="action-cell">
+                        <a asp-action="EditEvent" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <form asp-action="DeleteEvent" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Etkinlik ve tüm başvuruları silinsin mi?')">
+                            <button class="btn btn-sm btn-outline-danger">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Count == 0) { 
+        <div class="p-4 text-center text-muted">Henüz etkinlik eklenmedi.</div> 
+    }
+</div>

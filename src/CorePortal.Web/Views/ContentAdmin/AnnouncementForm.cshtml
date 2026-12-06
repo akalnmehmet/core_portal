@@ -1,10 +1,40 @@
 @model AnnouncementForm
 @{ ViewData["Title"] = ViewContext.RouteData.Values["action"]?.ToString() == "EditAnnouncement" ? "Duyuruyu düzenle" : "Yeni duyuru"; }
-<h1>@ViewData["Title"]</h1>
-<form method="post" class="col-lg-8">
-<div asp-validation-summary="All" class="text-danger" role="alert"></div>
-<div class="mb-3"><label asp-for="Title" class="form-label">Başlık</label><input asp-for="Title" class="form-control" /></div>
-<div class="mb-3"><label asp-for="Content" class="form-label">Duyuru metni</label><textarea asp-for="Content" class="form-control" rows="10"></textarea><p class="form-text">Düz metin olarak yayımlanır; satır sonları korunur.</p></div>
-<button class="btn btn-primary">Kaydet</button> <a asp-action="Announcements" class="btn btn-outline-secondary">Vazgeç</a>
-</form>
+
+<div class="mb-4">
+    <a asp-action="Announcements" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
+        <span>&larr;</span>
+        <span>Duyuru listesine dön</span>
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card p-4 p-md-5">
+            <div class="racing-badge mb-3">
+                <span class="racing-badge-dot"></span>
+                <span>DISPATCH DRAFT</span>
+            </div>
+            <h1 class="display-6 fw-bold mb-4">@ViewData["Title"]</h1>
+
+            <form method="post">
+                <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label">Başlık</label>
+                    <input asp-for="Title" class="form-control" />
+                </div>
+                <div class="mb-4">
+                    <label asp-for="Content" class="form-label">Duyuru metni</label>
+                    <textarea asp-for="Content" class="form-control" rows="10"></textarea>
+                    <p class="form-text text-muted small">Düz metin olarak yayımlanır; satır sonları korunur.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary px-4">Kaydet</button> 
+                    <a asp-action="Announcements" class="btn btn-outline-secondary">Vazgeç</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

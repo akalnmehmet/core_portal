@@ -1,12 +1,44 @@
 @model TeamForm
 @{ var edit = ViewBag.Id != null; ViewData["Title"] = edit ? "Takımı düzenle" : "Yeni takım"; }
-<h1>@ViewData["Title"]</h1>
-<form method="post" class="col-md-8">
-    <div asp-validation-summary="All" class="text-danger"></div>
-    <div class="mb-3"><label asp-for="Name" class="form-label">Takım adı</label><input asp-for="Name" class="form-control" /></div>
-    <div class="mb-3"><label asp-for="Field" class="form-label">Çalışma alanı</label><input asp-for="Field" class="form-control" /></div>
-    <div class="mb-3"><label asp-for="FoundedYear" class="form-label">Kuruluş yılı</label><input asp-for="FoundedYear" class="form-control" /></div>
-    <div class="mb-3"><label asp-for="Description" class="form-label">Tanıtım</label><textarea asp-for="Description" class="form-control" rows="5"></textarea></div>
-    <button class="btn btn-primary">Kaydet</button>
-</form>
+
+<div class="mb-4">
+    <a asp-action="Teams" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
+        <span>&larr;</span>
+        <span>Takım listesine dön</span>
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card p-4 p-md-5">
+            <div class="racing-badge mb-3">
+                <span class="racing-badge-dot"></span>
+                <span>R&amp;D FLEET CONFIGURATION</span>
+            </div>
+            <h1 class="display-6 fw-bold mb-4">@ViewData["Title"]</h1>
+
+            <form method="post">
+                <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label">Takım adı</label>
+                    <input asp-for="Name" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Field" class="form-label">Çalışma alanı</label>
+                    <input asp-for="Field" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="FoundedYear" class="form-label">Kuruluş yılı</label>
+                    <input asp-for="FoundedYear" class="form-control" />
+                </div>
+                <div class="mb-4">
+                    <label asp-for="Description" class="form-label">Tanıtım</label>
+                    <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+                </div>
+                <button class="btn btn-primary px-4">Kaydet</button>
+            </form>
+        </div>
+    </div>
+</div>
+
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

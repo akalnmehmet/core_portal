@@ -1,43 +1,500 @@
-html {
-  font-size: 14px;
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --racing-bg: #07090e;
+  --racing-surface: #0e131f;
+  --racing-surface-elevated: #141b2d;
+  --racing-surface-card: rgba(18, 24, 38, 0.75);
+  --racing-border: rgba(255, 255, 255, 0.08);
+  --racing-border-hover: rgba(56, 189, 248, 0.4);
+  --racing-border-glow: rgba(14, 165, 233, 0.3);
+  --racing-blue: #0ea5e9;
+  --racing-blue-glow: #00f0ff;
+  --racing-accent: #2563eb;
+  --racing-electric: #38bdf8;
+  --racing-text: #f1f5f9;
+  --racing-text-muted: #94a3b8;
+  --racing-text-dim: #64748b;
+  --racing-gold: #f59e0b;
+  --racing-emerald: #10b981;
+  --racing-rose: #f43f5e;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--racing-bg);
+  background-image: 
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(14, 165, 233, 0.18), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 90% 80%, rgba(37, 99, 235, 0.08), transparent 70%),
+    linear-gradient(to bottom, rgba(7, 9, 14, 0.95), rgba(7, 9, 14, 1));
+  background-attachment: fixed;
+  color: var(--racing-text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  letter-spacing: -0.01em;
+}
+
+body > .container {
+  flex: 1;
+}
+
+/* Headings & Typography */
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6, .navbar-brand {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.display-1, .display-2, .display-3, .display-4, .display-5 {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, #ffffff 30%, #cbd5e1 70%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+a {
+  color: var(--racing-electric);
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+a:hover {
+  color: var(--racing-blue-glow);
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
+}
+
+.text-muted {
+  color: var(--racing-text-muted) !important;
+}
+
+/* Navbar ITU Racing Style */
+.racing-navbar {
+  background: rgba(8, 11, 18, 0.82) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--racing-border);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+  transition: all 0.3s ease;
+}
+
+.racing-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #ffffff !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.racing-brand-dot {
+  width: 9px;
+  height: 9px;
+  background-color: var(--racing-blue-glow);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--racing-blue-glow), 0 0 20px var(--racing-blue);
+  display: inline-block;
+  animation: pulse-dot 2s infinite ease-in-out;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.3); opacity: 0.7; }
+}
+
+.racing-brand-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  background: rgba(14, 165, 233, 0.15);
+  color: var(--racing-electric);
+  border: 1px solid rgba(14, 165, 233, 0.3);
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  letter-spacing: 0.1em;
+}
+
+.navbar-nav .nav-link {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #94a3b8 !important;
+  padding: 0.5rem 1rem !important;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  position: relative;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link.active {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.navbar-nav .nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 0px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--racing-blue), var(--racing-blue-glow));
+  transition: width 0.25s ease;
+  border-radius: 2px;
+}
+
+.navbar-nav .nav-link:hover::after {
+  width: 60%;
+}
+
+/* Racing Glass Cards */
+.card {
+  background: var(--racing-surface-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--racing-border);
+  border-radius: 14px;
+  color: var(--racing-text);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--racing-blue), var(--racing-blue-glow), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  border-color: var(--racing-border-hover);
+  box-shadow: 0 20px 40px -15px var(--racing-border-glow);
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+.card-body {
+  padding: 1.5rem;
+}
+
+/* Metric Stats Cards */
+.racing-stat-card {
+  background: linear-gradient(145deg, rgba(20, 27, 45, 0.8), rgba(12, 16, 28, 0.9));
+  border: 1px solid var(--racing-border);
+  border-radius: 14px;
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.racing-stat-card::after {
+  content: '';
+  position: absolute;
+  bottom: -40px;
+  right: -40px;
+  width: 100px;
+  height: 100px;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.2), transparent 70%);
+  pointer-events: none;
+}
+
+.racing-stat-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(56, 189, 248, 0.4);
+  box-shadow: 0 12px 30px -10px rgba(14, 165, 233, 0.3);
+}
+
+.racing-stat-number {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1;
+  background: linear-gradient(135deg, #ffffff 40%, var(--racing-electric) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 0.35rem;
+}
+
+.racing-stat-label {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--racing-text-muted);
+  font-weight: 600;
+}
+
+/* Racing Pill Badges */
+.racing-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  background: rgba(14, 165, 233, 0.12);
+  color: var(--racing-electric);
+  border: 1px solid rgba(14, 165, 233, 0.28);
+}
+
+.racing-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+}
+
+.badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+}
+
+.bg-primary {
+  background: linear-gradient(135deg, #0284c7, #2563eb) !important;
+}
+
+.text-bg-secondary {
+  background-color: rgba(148, 163, 184, 0.15) !important;
+  color: #cbd5e1 !important;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+/* Buttons ITU Racing Style */
+.btn {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border-radius: 8px;
+  padding: 0.55rem 1.25rem;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #ffffff;
+  box-shadow: 0 4px 15px -3px rgba(14, 165, 233, 0.4);
+}
+
+.btn-primary:hover, .btn-primary:focus {
+  background: linear-gradient(135deg, #0369a1 0%, #1d4ed8 100%);
+  border-color: var(--racing-blue-glow);
+  box-shadow: 0 6px 22px -2px rgba(14, 165, 233, 0.65);
+  transform: translateY(-2px);
+  color: #ffffff;
+}
+
+.btn-outline-primary {
+  background: rgba(14, 165, 233, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: var(--racing-electric);
+}
+
+.btn-outline-primary:hover, .btn-outline-primary:focus {
+  background: var(--racing-blue);
+  border-color: var(--racing-blue);
+  color: #ffffff;
+  box-shadow: 0 6px 20px -3px rgba(14, 165, 233, 0.5);
+  transform: translateY(-2px);
+}
+
+.btn-outline-secondary {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--racing-text-muted);
+}
+
+.btn-outline-secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.btn-sm {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+/* Forms & Inputs */
+.form-control, .form-select {
+  background: rgba(14, 19, 31, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  color: #f8fafc;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+}
+
+.form-control:focus, .form-select:focus {
+  background: rgba(18, 25, 42, 0.95);
+  border-color: var(--racing-electric);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.25);
+  color: #ffffff;
+}
+
+.form-control::placeholder {
+  color: #64748b;
+}
+
+.form-label {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--racing-text-muted);
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+/* Tables ITU Racing */
+.table {
+  color: var(--racing-text);
+  border-color: var(--racing-border);
+  vertical-align: middle;
+}
+
+.table th {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--racing-text-muted);
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--racing-border);
+  padding: 0.85rem 1rem;
+}
+
+.table td {
+  padding: 0.95rem 1rem;
+  border-bottom: 1px solid var(--racing-border);
+  background: transparent;
+}
+
+.table-hover tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* Alert & Notifications */
+.alert {
+  border-radius: 10px;
+  border: 1px solid transparent;
+  backdrop-filter: blur(10px);
+}
+
+.alert-info {
+  background: rgba(14, 165, 233, 0.12);
+  border-color: rgba(14, 165, 233, 0.3);
+  color: #7dd3fc;
+}
+
+.alert-warning {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.3);
+  color: #fde68a;
+}
+
+.alert-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: var(--racing-text);
+}
+
+/* Preserved requirements */
+.empty-state {
+  padding: 2.5rem 1.5rem;
+  background: rgba(20, 27, 45, 0.5);
+  border: 1px dashed var(--racing-border);
+  border-radius: 12px;
+  text-align: center;
+  color: var(--racing-text-muted);
+}
+
+.preserve-lines {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.text-preview {
+  overflow-wrap: anywhere;
+  color: var(--racing-text-muted);
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 10px;
+  padding: 0.75rem;
+  background: #ffffff;
+  color: #000000;
+  z-index: 9999;
+}
+
+.skip-link:focus {
+  top: 10px;
+}
+
+.decision-form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  max-width: 23rem;
+}
+
+.decision-form select {
+  min-width: 9rem;
+}
+
+@media (max-width: 575px) {
+  .decision-form {
+    flex-wrap: wrap;
+  }
+  .decision-form select {
+    width: 100%;
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-body { min-height: 100vh; display: flex; flex-direction: column; }
-body > .container { flex: 1; }
-table { width: 100%; }
-table:not(.table-responsive table) { display: block; overflow-x: auto; }
-.table-responsive table { display: table; }
-.table th, .table td { min-width: 7rem; }
-.table td { overflow-wrap: anywhere; }
-.action-cell { min-width: 11rem !important; }
-.decision-form { display: flex; gap: .5rem; align-items: center; max-width: 23rem; }
-.decision-form select { min-width: 9rem; }
-.preserve-lines { white-space: pre-wrap; overflow-wrap: anywhere; }
-.text-preview, .card-body, h1, h2, h3 { overflow-wrap: anywhere; }
-.empty-state { padding: 1.5rem; background: #f5f5f5; border-radius: .4rem; }
-.skip-link { display: block; padding: .75rem; background: white; }
-.btn { margin-bottom: .25rem; }
-@media (max-width: 575px) {
-  h1 { font-size: 1.8rem; }
-  .decision-form { flex-wrap: wrap; }
-  .decision-form select { width: 100%; }
-}
-
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
-}
-
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+/* Footer ITU Racing */
+.racing-footer {
+  background: rgba(6, 8, 13, 0.95);
+  border-top: 1px solid var(--racing-border);
+  padding: 2rem 0;
+  margin-top: 4rem;
+  color: var(--racing-text-muted);
+  font-size: 0.9rem;
 }

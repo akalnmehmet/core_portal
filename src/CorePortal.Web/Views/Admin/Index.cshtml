@@ -1,16 +1,68 @@
 @model CorePortal.Web.Controllers.AdminDashboard
 @{ ViewData["Title"] = "Yönetim"; }
-<h1>Yönetim</h1>
 @inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostingEnvironment
-<div class="row g-3 mb-4">
-    <div class="col-md-3"><div class="card card-body">Takımlar <strong>@Model.Teams</strong></div></div>
-    <div class="col-md-3"><div class="card card-body">Projeler <strong>@Model.Projects</strong></div></div>
-    <div class="col-md-3"><div class="card card-body">Bekleyen etkinlik başvuruları <strong>@Model.PendingEventRegistrations</strong></div></div>
-    <div class="col-md-3"><div class="card card-body">Bekleyen takım başvuruları <strong>@Model.PendingTeamApplications</strong></div></div>
+
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+    <div>
+        <div class="racing-badge mb-2">
+            <span class="racing-badge-dot"></span>
+            <span>COMMAND CENTER // ADMIN</span>
+        </div>
+        <h1 class="display-5 fw-bold mb-1">Yönetim</h1>
+        <p class="text-muted mb-0">Topluluk içerikleri, onay süreçleri ve sistem yapılandırması.</p>
+    </div>
+    @if (HostingEnvironment.EnvironmentName == "Development") { 
+        <a href="/swagger" class="btn btn-outline-primary d-inline-flex align-items-center gap-1">
+            <span>⚡ Swagger API Dokümantasyonu</span>
+            <span>&rarr;</span>
+        </a> 
+    }
 </div>
-<a asp-action="Teams" class="btn btn-primary me-2">Takımları yönet</a>
-<a asp-action="Projects" class="btn btn-primary me-2">Projeleri yönet</a>
-<a asp-controller="ContentAdmin" asp-action="Events" class="btn btn-primary me-2">Etkinlikleri yönet</a>
-<a asp-controller="ContentAdmin" asp-action="Announcements" class="btn btn-primary me-2">Duyuruları yönet</a>
-<a asp-controller="ApplicationsAdmin" asp-action="Index" class="btn btn-primary me-2">Başvuruları yönet</a>
-@if (HostingEnvironment.EnvironmentName == "Development") { <a href="/swagger" class="btn btn-outline-secondary">API</a> }
+
+<div class="row g-3 mb-5">
+    <div class="col-sm-6 col-lg-3">
+        <div class="racing-stat-card">
+            <div class="racing-stat-number">@Model.Teams</div>
+            <div class="racing-stat-label">Takımlar</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="racing-stat-card">
+            <div class="racing-stat-number">@Model.Projects</div>
+            <div class="racing-stat-label">Projeler</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="racing-stat-card">
+            <div class="racing-stat-number" style="background: linear-gradient(135deg, #fff 40%, var(--racing-gold) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">@Model.PendingEventRegistrations</div>
+            <div class="racing-stat-label">Bekleyen etkinlik başvuruları</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="racing-stat-card">
+            <div class="racing-stat-number" style="background: linear-gradient(135deg, #fff 40%, var(--racing-blue-glow) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">@Model.PendingTeamApplications</div>
+            <div class="racing-stat-label">Bekleyen takım başvuruları</div>
+        </div>
+    </div>
+</div>
+
+<div class="card p-4 p-md-5 mb-4">
+    <h2 class="h5 text-white mb-3">🛠️ Yönetim Modülleri</h2>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Teams" class="btn btn-primary">
+            <span>Takımları yönet</span>
+        </a>
+        <a asp-action="Projects" class="btn btn-primary">
+            <span>Projeleri yönet</span>
+        </a>
+        <a asp-controller="ContentAdmin" asp-action="Events" class="btn btn-primary">
+            <span>Etkinlikleri yönet</span>
+        </a>
+        <a asp-controller="ContentAdmin" asp-action="Announcements" class="btn btn-primary">
+            <span>Duyuruları yönet</span>
+        </a>
+        <a asp-controller="ApplicationsAdmin" asp-action="Index" class="btn btn-primary">
+            <span>Başvuruları yönet</span>
+        </a>
+    </div>
+</div>
