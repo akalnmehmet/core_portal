@@ -2,6 +2,12 @@
 
 ASP.NET Core MVC tabanlı topluluk, etkinlik ve Ar-Ge proje yönetimi uygulaması. .NET 10, EF Core, PostgreSQL, Identity ve Bootstrap 5 kullanır.
 
+## Proje Ekibi ve Sunum Videoları
+
+- **Ders:** BLM4581 Ağ Tabanlı Teknolojiler ve Uygulamaları (2026–2027 Güz)
+- **Grup:** CORE Dev — Mehmet AKALIN (`22290882`) & Mehmet Tarık ÖZCAN (`22290436`)
+- **Gösterim Videoları ve Proje Belgeleri (Google Drive):** [Drive Klasörünü Aç](https://drive.google.com/drive/u/0/folders/1KkMXdNWe5kfElBuY7TF9GPU_Kwzv0tej)
+
 ## Özellikler
 
 - Ana sayfada topluluk özeti, son duyurular ve yaklaşan etkinlikler; Hakkımızda sayfası.
