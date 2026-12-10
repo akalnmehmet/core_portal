@@ -60,6 +60,14 @@ dotnet tool run dotnet-ef migrations add ChangeName --project src/CorePortal.Web
 
 Bu geliştirme mevcut tablolardan yararlanır; yeni migration gerektirmez. Üretimde migration yetkilerini ve dağıtım sırasını ayrıca planlayın. HTTPS kullanın ve gerçek sırları ortam/secret yönetimiyle sağlayın.
 
+## Türkçe doğrulama ve Identity hataları
+
+Form alanları `[Display(Name = "...")]` ile adlandırılır. `Required`, `StringLength`, `Range`, `EmailAddress`, `Url`, `MinLength` ve `Compare` mesajları model üzerinde Türkçe tanımlıdır. Razor formları etiketleri bu metadatadan alır ve alan hatalarını `asp-validation-for` ile gösterir; `_ValidationScriptsPartial` tarayıcı doğrulamasını etkinleştirir. Sunucuda `ModelState.IsValid` kontrolü devam eder. Sayı ve tarih dönüşümü hataları MVC'nin `ModelBindingMessageProvider` ayarlarıyla Türkçeleştirilir.
+
+Hocanın 5. hafta örneğindeki kalıpla `Data/TurkceIdentityHatalari.cs`, `IdentityErrorDescriber` sınıfından türer. `Program.cs` içinde `.AddErrorDescriber<TurkceIdentityHatalari>()` ile kaydedilir. Hata kodları korunur; kullanıcıya gösterilen `Description` metinleri Türkçedir. Mevcut parola politikası en az 8 karakter, rakam, küçük harf, büyük harf ve özel karakterdir. Form uzunluk kuralı ve kayıt ekranındaki açıklama bununla tutarlıdır.
+
+`tests/TurkishValidation.ps1` istemci doğrulama özniteliklerini, gerçek hatalı form gönderimlerini, Identity parola/tekrar kayıt hatalarını, model bağlama hatalarını ve API alan mesajlarını denetler. `Invoke-LocalAcceptance.ps1` bu testi de otomatik çalıştırır. Değişiklikler kullanıcıya gösterilen metadata ve mesajlarla ilgilidir; yeni migration gerektirmez.
+
 ## GitHub bağlantısı
 
 ```powershell

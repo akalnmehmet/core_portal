@@ -48,7 +48,7 @@ public class AccountController(UserManager<ApplicationUser> users, SignInManager
         if (!ModelState.IsValid) return View(form);
         var result = await signIn.PasswordSignInAsync(form.Email.Trim(), form.Password, form.RememberMe, lockoutOnFailure: true);
         if (result.Succeeded) return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl! : "/");
-        ModelState.AddModelError("", "Giriş başarısız. Bilgilerinizi kontrol edin.");
+        ModelState.AddModelError("", "E-posta adresi ya da şifre hatalı.");
         return View(form);
     }
 

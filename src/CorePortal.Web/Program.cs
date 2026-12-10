@@ -15,9 +15,14 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     {
         options.SignIn.RequireConfirmedAccount = false;
         options.Password.RequiredLength = 8;
+        options.Password.RequireDigit = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireNonAlphanumeric = true;
     })
     .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<ApplicationDbContext>();
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddErrorDescriber<TurkceIdentityHatalari>();
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/account/login";
@@ -43,7 +48,21 @@ builder.Services.ConfigureApplicationCookie(options =>
         return Task.CompletedTask;
     };
 });
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    var messages = options.ModelBindingMessageProvider;
+    messages.SetMissingBindRequiredValueAccessor(field => $"{field} zorunludur.");
+    messages.SetMissingKeyOrValueAccessor(() => "Bir değer giriniz.");
+    messages.SetMissingRequestBodyRequiredValueAccessor(() => "İstek gövdesi boş olamaz.");
+    messages.SetValueMustNotBeNullAccessor(_ => "Bu alan zorunludur.");
+    messages.SetAttemptedValueIsInvalidAccessor((_, field) => $"{field} alanı için geçerli bir değer giriniz.");
+    messages.SetNonPropertyAttemptedValueIsInvalidAccessor(_ => "Geçerli bir değer giriniz.");
+    messages.SetUnknownValueIsInvalidAccessor(field => $"{field} alanı için geçerli bir değer giriniz.");
+    messages.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Geçerli bir değer giriniz.");
+    messages.SetValueIsInvalidAccessor(_ => "Geçerli bir değer giriniz.");
+    messages.SetValueMustBeANumberAccessor(field => $"{field} sayısal bir değer olmalıdır.");
+    messages.SetNonPropertyValueMustBeANumberAccessor(() => "Sayısal bir değer giriniz.");
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHttpClient<CorePortal.Web.Services.GitHubRepositoryService>(client =>

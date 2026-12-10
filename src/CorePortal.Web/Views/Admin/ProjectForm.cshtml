@@ -20,30 +20,35 @@
             <form method="post">
                 <div asp-validation-summary="All" class="text-danger" role="alert"></div>
                 <div class="mb-3">
-                    <label asp-for="Name" class="form-label">Proje adı</label>
+                    <label asp-for="Name" class="form-label"></label>
                     <input asp-for="Name" class="form-control" />
                 </div>
                 <div class="mb-3">
-                    <label asp-for="TeamId" class="form-label">Takım</label>
+                    <label asp-for="TeamId" class="form-label"></label>
                     <select asp-for="TeamId" asp-items="ViewBag.Teams" class="form-select">
                         <option value="">Takım seçin</option>
                     </select>
+                    <span asp-validation-for="Name" class="text-danger small"></span>
                 </div>
                 <div class="mb-3">
-                    <label asp-for="Summary" class="form-label">Özet</label>
+                    <label asp-for="Summary" class="form-label"></label>
                     <textarea asp-for="Summary" class="form-control" rows="4"></textarea>
+                    <span asp-validation-for="Summary" class="text-danger small"></span>
                 </div>
                 <div class="mb-3">
-                    <label asp-for="Status" class="form-label">Durum</label>
+                    <label asp-for="Status" class="form-label"></label>
                     <input asp-for="Status" class="form-control" />
+                    <span asp-validation-for="Status" class="text-danger small"></span>
                 </div>
                 <div class="mb-3">
-                    <label asp-for="ImageUrl" class="form-label">Görsel URL</label>
+                    <label asp-for="ImageUrl" class="form-label"></label>
                     <input asp-for="ImageUrl" class="form-control" />
+                    <span asp-validation-for="ImageUrl" class="text-danger small"></span>
                 </div>
                 <div class="mb-4">
-                    <label asp-for="GitHubUrl" class="form-label">GitHub URL</label>
+                    <label asp-for="GitHubUrl" class="form-label"></label>
                     <input asp-for="GitHubUrl" class="form-control" />
+                    <span asp-validation-for="GitHubUrl" class="text-danger small"></span>
                 </div>
                 <button class="btn btn-primary px-4">Kaydet</button>
             </form>

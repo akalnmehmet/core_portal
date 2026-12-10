@@ -22,13 +22,13 @@
                 <div asp-validation-summary="All" class="alert alert-danger p-2 small mb-3" role="alert"></div>
                 
                 <div class="mb-3">
-                    <label asp-for="Motivation" class="form-label">Motivasyonunuz</label>
+                    <label asp-for="Motivation" class="form-label"></label>
                     <textarea asp-for="Motivation" class="form-control" rows="5" placeholder="Neden bu takıma katılmak istiyorsunuz? Beklentileriniz ve hedefleriniz nelerdir? (En az 20 karakter)"></textarea>
                     <span asp-validation-for="Motivation" class="text-danger small"></span>
                 </div>
                 
                 <div class="mb-4">
-                    <label asp-for="Skills" class="form-label">Yetkinlikleriniz</label>
+                    <label asp-for="Skills" class="form-label"></label>
                     <textarea asp-for="Skills" class="form-control" rows="3" placeholder="Yazılım dilleri, CAD araçları, donanım veya takım çalışması tecrübeleriniz..."></textarea>
                     <span asp-validation-for="Skills" class="text-danger small"></span>
                 </div>

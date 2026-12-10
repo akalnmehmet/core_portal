@@ -7,8 +7,14 @@ public record HomeViewModel(int Teams, int Projects, int UpcomingEvents,
 
 public class ProfileForm
 {
-    [Required, StringLength(100)] public string FullName { get; set; } = "";
-    [StringLength(100)] public string? Department { get; set; }
+    [Display(Name = "Ad soyad")]
+    [Required(ErrorMessage = "{0} zorunludur.")]
+    [StringLength(100, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
+    public string FullName { get; set; } = "";
+
+    [Display(Name = "Bölüm")]
+    [StringLength(100, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
+    public string? Department { get; set; }
 }
 
 public record ProfileViewModel(ProfileForm Form, string Email,
@@ -17,18 +23,46 @@ public record ProfileViewModel(ProfileForm Form, string Email,
 
 public class AnnouncementForm
 {
-    [Required, StringLength(160)] public string Title { get; set; } = "";
-    [Required, StringLength(4000)] public string Content { get; set; } = "";
+    [Display(Name = "Duyuru başlığı")]
+    [Required(ErrorMessage = "{0} zorunludur.")]
+    [StringLength(160, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
+    public string Title { get; set; } = "";
+
+    [Display(Name = "Duyuru metni")]
+    [Required(ErrorMessage = "{0} zorunludur.")]
+    [StringLength(4000, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
+    public string Content { get; set; } = "";
 }
 
 public class EventEditForm
 {
-    [Required, StringLength(160)] public string Title { get; set; } = "";
-    [Required, StringLength(4000)] public string Description { get; set; } = "";
-    [Required] public DateTime? StartsAtLocal { get; set; }
-    [Required, StringLength(200)] public string Location { get; set; } = "";
-    [Range(1, 100000)] public int Capacity { get; set; } = 30;
-    [Url] public string? PosterUrl { get; set; }
+    [Display(Name = "Etkinlik adı")]
+    [Required(ErrorMessage = "{0} zorunludur.")]
+    [StringLength(160, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
+    public string Title { get; set; } = "";
+
+    [Display(Name = "Açıklama")]
+    [Required(ErrorMessage = "{0} zorunludur.")]
+    [StringLength(4000, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
+    public string Description { get; set; } = "";
+
+    [Display(Name = "Başlangıç tarihi ve saati")]
+    [Required(ErrorMessage = "{0} zorunludur.")]
+    public DateTime? StartsAtLocal { get; set; }
+
+    [Display(Name = "Konum")]
+    [Required(ErrorMessage = "{0} zorunludur.")]
+    [StringLength(200, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
+    public string Location { get; set; } = "";
+
+    [Display(Name = "Kontenjan")]
+    [Range(1, 100000, ErrorMessage = "{0} {1} ile {2} arasında olmalıdır.")]
+    [Required(ErrorMessage = "{0} zorunludur.")]
+    public int Capacity { get; set; } = 30;
+
+    [Display(Name = "Afiş adresi")]
+    [Url(ErrorMessage = "Geçerli bir web adresi giriniz.")]
+    public string? PosterUrl { get; set; }
 }
 
 public record ApplicationsViewModel(IReadOnlyList<EventRegistration> Events,

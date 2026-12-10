@@ -147,7 +147,7 @@ $approvedTeam = Read-Page "/Teams/Details/$teamId" $member
 Assert ($approvedTeam.Content.Contains('data-application-status="Approved"')) 'Approved team status not reflected on detail'
 $profile = Read-Page '/profile' $member
 $decodedProfile = [System.Net.WebUtility]::HtmlDecode($profile.Content)
-Assert ([regex]::Matches($decodedProfile, 'Onaylandı').Count -eq 2) 'Approved decisions did not reach profile'
+Assert ([regex]::Matches($profile.Content, '<article[^>]*data-application-status="Approved"').Count -eq 2) 'Approved decisions did not reach profile'
 $otherProfile = Read-Page '/profile' $other
 Assert (!$otherProfile.Content.Contains($eventTitle) -and !$otherProfile.Content.Contains($teamName)) 'Applications leaked across profiles'
 $filtered = Read-Page '/admin/applications?status=Rejected' $admin

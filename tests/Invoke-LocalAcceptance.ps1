@@ -61,6 +61,7 @@ try {
     if (!$ready) { throw 'Test uygulaması 30 saniyede hazır olmadı.' }
     & (Join-Path $PSScriptRoot 'Smoke.ps1') -BaseUrl $baseUrl -AdminEmail $testEmail -AdminPassword $testPassword
     & (Join-Path $PSScriptRoot 'PortalFlows.ps1') -BaseUrl $baseUrl -AdminEmail $testEmail -AdminPassword $testPassword
+    & (Join-Path $PSScriptRoot 'TurkishValidation.ps1') -BaseUrl $baseUrl -AdminEmail $testEmail -AdminPassword $testPassword
     Write-Output 'PASS isolated local acceptance'
 }
 catch {

@@ -34,6 +34,14 @@ Takım ve etkinlik detay sayfaları artık oturumdaki kullanıcının başvuru d
 
 `tests/Test-LocalDemo.ps1` ile örnek içerik sayıları, geçmiş/yaklaşan dağılımı, yayımlanan CSS/JS dosyaları, Admin/öğrenci girişleri, profil durumları, rol ayrımı ve ikinci kez başlatma koruması doğrulandı. Demo kapatma ve dosya temizleme akışı da çalıştırıldı. Gösterim adımları `Gosterim_Akisi.md`, başlatma/kapatma komutları README içindedir. Demo etiketi sadece Development ve açık Demo ayarında gösterilir. Veri şeması değişmedi.
 
+## Ders yaklaşımına uyum — Türkçe doğrulama
+
+11 Aralık 2026: 2. haftadaki Data Annotations / ModelState ve 5. haftadaki IdentityErrorDescriber yaklaşımı uygulandı. Hesap, takım, proje, etkinlik, duyuru, profil ve başvuru alanlarına Türkçe Display ve ErrorMessage tanımları eklendi. Razor etiketleri model metadatasını kullanıyor; alan yanında doğrulama mesajları gösteriliyor. Sayısal alanların otomatik İngilizce zorunluluk metni açık Required tanımıyla düzeltildi. MVC model bağlama mesajları sayı/tarih dönüşüm hatalarını da Türkçe veriyor.
+
+`TurkceIdentityHatalari` UserManager tarafından üretilen parola, yinelenen hesap, geçersiz kullanıcı/e-posta ve eşzamanlı güncelleme hatalarını Türkçeleştiriyor. Mevcut parola politikası korundu ve seçenekleri açıkça yazıldı. Identity hesap ekranlarının Areas/Identity yapısına geçirilmesi bu çalışmanın kapsamına alınmadı; mevcut MVC hesap akışı sürüyor.
+
+Doğrulama: derleme 0 hata; geçici PostgreSQL 18 ortamında Smoke, PortalFlows ve TurkishValidation PASS. NU1900 güvenlik verisi kaynağı erişim uyarısı görüldü. Güncel temada aynı başvuru durumu iki yerde gösterildiğinden profil testi metin tekrar sayısı yerine başvuru kartının data-application-status değerini kontrol edecek şekilde düzeltildi. Test JSON yanıtları byte[] gelirse UTF-8 olarak çözümleniyor. Bu turda tarayıcı JavaScript yürütümü ayrıca test edilmedi; istemciye üretilen data-val öznitelikleri ve sunucu HTTP yanıtları doğrulandı. Test kümesi ve kayıtları temizlendi.
+
 ## Ders teslimine kalan dış işler
 
 Gerçek içeriklerin ve topluluk bilgilerinin gözden geçirilmesi; GitHub görünürlüğü/collaborator erişimi, gerçek Drive bağlantısı, haftalık videolar ve sınıf gösterimi kullanıcı hesabı ve ders süreci üzerinden yürütülür. Yerel kod tamamlanması bu teslimlerin yapıldığını göstermez.

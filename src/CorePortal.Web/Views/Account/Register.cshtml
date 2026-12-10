@@ -15,28 +15,34 @@
                 <div asp-validation-summary="All" class="alert alert-danger p-2 small mb-3" role="alert"></div>
                 <div class="row g-3 mb-3">
                     <div class="col-sm-6">
-                        <label asp-for="FullName" class="form-label">Ad soyad</label>
+                        <label asp-for="FullName" class="form-label"></label>
                         <input asp-for="FullName" class="form-control" placeholder="Adınız Soyadınız" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
                     </div>
                     <div class="col-sm-6">
-                        <label asp-for="Department" class="form-label">Bölüm</label>
+                        <label asp-for="Department" class="form-label"></label>
                         <input asp-for="Department" class="form-control" placeholder="Örn: Bilgisayar Müh." />
+                        <span asp-validation-for="Department" class="text-danger small"></span>
                     </div>
                 </div>
                 <div class="mb-3">
-                    <label asp-for="Email" class="form-label">E-posta</label>
+                    <label asp-for="Email" class="form-label"></label>
                     <input asp-for="Email" class="form-control" placeholder="ogrenci@universite.edu.tr" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
                 </div>
                 <div class="row g-3 mb-4">
                     <div class="col-sm-6">
-                        <label asp-for="Password" class="form-label">Şifre</label>
-                        <input asp-for="Password" class="form-control" type="password" />
+                        <label asp-for="Password" class="form-label"></label>
+                        <input asp-for="Password" class="form-control" type="password" aria-describedby="password-help" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
                     </div>
                     <div class="col-sm-6">
-                        <label asp-for="ConfirmPassword" class="form-label">Şifre tekrarı</label>
+                        <label asp-for="ConfirmPassword" class="form-label"></label>
                         <input asp-for="ConfirmPassword" class="form-control" type="password" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
                     </div>
                 </div>
+                <p id="password-help" class="form-text">Şifreniz en az 8 karakter olmalı; rakam, küçük harf, büyük harf ve özel karakter içermelidir.</p>
                 <button class="btn btn-primary w-100 py-2">
                     <span>Kayıt ol</span>
                     <span>&rarr;</span>
