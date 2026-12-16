@@ -42,7 +42,7 @@
         </div>
     } else {
         <div class="mt-2">
-            <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Apply", "Teams", new { id = Model.Team.Id })" class="btn btn-primary px-4 py-2">
+            <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Url.Action("Apply", "Teams", new { id = Model.Team.Id })" class="btn btn-primary px-4 py-2">
                 <span>Başvurmak için giriş yap</span>
                 <span>&rarr;</span>
             </a>

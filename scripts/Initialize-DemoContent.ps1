@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory)] [string]$BaseUrl,
     [Parameter(Mandatory)] [string]$AdminEmail,
     [Parameter(Mandatory)] [string]$AdminPassword,
@@ -21,7 +21,7 @@ function Demo-Id($page, $name, $pattern) {
     return [int]$id
 }
 $admin = New-Object Microsoft.PowerShell.Commands.WebRequestSession
-$null = Demo-Post '/account/login' @{ Email = $AdminEmail; Password = $AdminPassword } $admin
+$null = Demo-Post '/Identity/Account/Login' @{ 'Input.Email' = $AdminEmail; 'Input.Password' = $AdminPassword } $admin
 $null = Demo-Get '/admin' $admin
 $teamIds = @()
 foreach ($team in @(
@@ -52,7 +52,7 @@ foreach ($announcement in @(
     @{ Title = 'Örnek takım başvuruları açıldı'; Content = 'Profilde başvuru takibini ve yönetici kararlarını denemek için Otonom Sistemler takımını inceleyin. Bu bir gösterim duyurusudur.' }
 )) { $null = Demo-Post '/admin/announcements/create' $announcement $admin }
 $member = New-Object Microsoft.PowerShell.Commands.WebRequestSession
-$null = Demo-Post '/account/register' @{ Email = $MemberEmail; Password = $MemberPassword; ConfirmPassword = $MemberPassword; FullName = 'Örnek Öğrenci'; Department = 'Bilgisayar Mühendisliği' } $member
+$null = Demo-Post '/Identity/Account/Register' @{ 'Input.Email' = $MemberEmail; 'Input.Password' = $MemberPassword; 'Input.ConfirmPassword' = $MemberPassword; 'Input.FullName' = 'Örnek Öğrenci'; 'Input.Department' = 'Bilgisayar Mühendisliği' } $member
 $null = Demo-Post "/Teams/Apply/$($teamIds[0])" @{ Motivation = 'Robotik ve yazılım çalışmalarına katkı sağlamak için bu örnek takıma katılmak istiyorum.'; Skills = 'C sharp, temel PostgreSQL ve ekip çalışması' } $member
 $null = Demo-Post "/Events/Register/$($eventIds[0])" @{} $member "/Events/Details/$($eventIds[0])"
 $applications = Demo-Get '/admin/applications' $admin

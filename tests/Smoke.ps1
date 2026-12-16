@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$BaseUrl = 'http://127.0.0.1:5088',
     [Parameter(Mandatory)] [string]$AdminEmail,
     [Parameter(Mandatory)] [string]$AdminPassword
@@ -19,8 +19,8 @@ function Post-Form($session, $path, $body) {
 }
 
 $admin = New-Object Microsoft.PowerShell.Commands.WebRequestSession
-$login = Post-Form $admin '/account/login' @{
-    Email = $AdminEmail; Password = $AdminPassword; RememberMe = 'false'
+$login = Post-Form $admin '/Identity/Account/Login' @{
+    'Input.Email' = $AdminEmail; 'Input.Password' = $AdminPassword; 'Input.RememberMe' = 'false'
 }
 if ($login.StatusCode -ne 200) { throw 'Admin girişi başarısız.' }
 $dashboard = Invoke-WebRequest "$BaseUrl/admin" -WebSession $admin
@@ -43,8 +43,8 @@ if (!$projectResult.Content.Contains($projectName)) { throw 'Proje oluşturulama
 
 $member = New-Object Microsoft.PowerShell.Commands.WebRequestSession
 $email = "smoke-$suffix@example.test"
-$register = Post-Form $member '/account/register' @{
-    Email = $email; Password = 'SmokeTest!234'; ConfirmPassword = 'SmokeTest!234'; FullName = 'Smoke User'; Department = 'Engineering'
+$register = Post-Form $member '/Identity/Account/Register' @{
+    'Input.Email' = $email; 'Input.Password' = 'SmokeTest!234'; 'Input.ConfirmPassword' = 'SmokeTest!234'; 'Input.FullName' = 'Smoke User'; 'Input.Department' = 'Engineering'
 }
 $registeredProfile = Invoke-WebRequest "$BaseUrl/profile" -WebSession $member
 if (!$registeredProfile.Content.Contains($email)) { throw 'Üye kaydı veya profil oturumu başarısız.' }

@@ -1,13 +1,13 @@
-param([string]$SettingsPath = (Join-Path $PSScriptRoot '../.localdemo/current.json'))
+﻿param([string]$SettingsPath = (Join-Path $PSScriptRoot '../.localdemo/current.json'))
 $ErrorActionPreference = 'Stop'
 $settings = Get-Content -LiteralPath $SettingsPath -Raw | ConvertFrom-Json
 $baseUrl = $settings.Url.TrimEnd('/')
 function Assert-Demo($value, $message) { if (!$value) { throw $message } }
 function Login-Demo($email, $password) {
     $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
-    $page = Invoke-WebRequest "$baseUrl/account/login" -WebSession $session
+    $page = Invoke-WebRequest "$baseUrl/Identity/Account/Login" -WebSession $session
     $token = [regex]::Match($page.Content, 'name="__RequestVerificationToken"[^>]*value="([^"]+)"').Groups[1].Value
-    $null = Invoke-WebRequest "$baseUrl/account/login" -WebSession $session -Method Post -ContentType 'application/x-www-form-urlencoded' -Body @{ Email = $email; Password = $password; __RequestVerificationToken = $token }
+    $null = Invoke-WebRequest "$baseUrl/Identity/Account/Login" -WebSession $session -Method Post -ContentType 'application/x-www-form-urlencoded' -Body @{ 'Input.Email' = $email; 'Input.Password' = $password; __RequestVerificationToken = $token }
     return $session
 }
 $page = Invoke-WebRequest $baseUrl
@@ -25,7 +25,7 @@ Assert-Demo ($events.Count -eq 3) 'Demo etkinlik sayısı hatalı.'
 $past = @($events | Where-Object { ([DateTime]$_.startsAt).ToUniversalTime() -lt [DateTime]::UtcNow })
 Assert-Demo ($past.Count -eq 1) 'Demo geçmiş/yaklaşan etkinlik dağılımı hatalı.'
 $admin = Login-Demo $settings.AdminEmail $settings.AdminPassword
-foreach ($path in @('/admin', '/admin/events', '/admin/announcements', '/admin/applications')) {
+foreach ($path in @('/admin', '/admin/events', '/admin/announcements', '/admin/applications', '/admin/users')) {
     $result = Invoke-WebRequest "$baseUrl$path" -WebSession $admin -SkipHttpErrorCheck
     Assert-Demo ($result.StatusCode -eq 200) "Demo Admin ekranı açılmadı: $path"
 }

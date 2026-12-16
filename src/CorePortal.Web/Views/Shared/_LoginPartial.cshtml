@@ -5,10 +5,10 @@
 @if (SignInManager.IsSignedIn(User))
 {
     <li class="nav-item">
-        <a asp-controller="Profile" asp-action="Index" class="nav-link">Profilim</a>
+        <a asp-area="" asp-controller="Profile" asp-action="Index" class="nav-link">Profilim</a>
     </li>
     <li class="nav-item">
-        <form asp-controller="Account" asp-action="Logout" method="post">
+        <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/" method="post">
             <button type="submit" class="nav-link btn btn-link">Çıkış</button>
         </form>
     </li>
@@ -16,10 +16,10 @@
 else
 {
     <li class="nav-item">
-        <a class="nav-link" asp-controller="Account" asp-action="Register">Kayıt ol</a>
+        <a class="nav-link" asp-area="Identity" asp-page="/Account/Register">Kayıt Ol</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link" asp-controller="Account" asp-action="Login">Giriş</a>
+        <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Giriş</a>
     </li>
 }
 </ul>

@@ -28,15 +28,15 @@ function Row-Id($page, $name, $pattern) {
 }
 function Register-Member($label) {
     $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
-    $result = Send-Form '/account/register' @{
-        Email = "flow-$label-$suffix@example.test"; Password = 'FlowTest!23456'; ConfirmPassword = 'FlowTest!23456'
-        FullName = "Flow $label $suffix"; Department = 'Engineering'
+    $result = Send-Form '/Identity/Account/Register' @{
+        'Input.Email' = "flow-$label-$suffix@example.test"; 'Input.Password' = 'FlowTest!23456'; 'Input.ConfirmPassword' = 'FlowTest!23456'
+        'Input.FullName' = "Flow $label $suffix"; 'Input.Department' = 'Engineering'
     } $session
     Assert ($result.StatusCode -eq 200) 'Member registration failed'
     return $session
 }
 $admin = New-Object Microsoft.PowerShell.Commands.WebRequestSession
-$login = Send-Form '/account/login' @{ Email = $AdminEmail; Password = $AdminPassword } $admin
+$login = Send-Form '/Identity/Account/Login' @{ 'Input.Email' = $AdminEmail; 'Input.Password' = $AdminPassword } $admin
 Assert ($login.StatusCode -eq 200) 'Admin login failed'
 $null = Read-Page '/admin' $admin
 $member = Register-Member 'one'
@@ -87,12 +87,16 @@ Assert ($invalidEvent.Content.Contains('validation-summary-errors')) 'Event vali
 $visitor = New-Object Microsoft.PowerShell.Commands.WebRequestSession
 $visitorDetails = Read-Page "/Events/Details/$eventId" $visitor
 Assert (!$visitorDetails.Content.Contains("action=`"/Events/Register/$eventId`"")) 'Anonymous event detail displayed a POST application form'
-$loginLink = [regex]::Match($visitorDetails.Content, 'href="(/account/login\?returnUrl=[^"]+)"').Groups[1].Value
+$loginLink = [regex]::Match($visitorDetails.Content, 'href="(/Identity/Account/Login\?returnUrl=[^"]+)"').Groups[1].Value
 Assert (![string]::IsNullOrEmpty($loginLink)) 'Anonymous event detail has no login return link'
 $loginLink = [System.Net.WebUtility]::HtmlDecode($loginLink)
-$loginReturn = Send-Form $loginLink @{ Email = "flow-one-$suffix@example.test"; Password = 'FlowTest!23456' } $visitor
+$loginReturn = Send-Form $loginLink @{ 'Input.Email' = "flow-one-$suffix@example.test"; 'Input.Password' = 'FlowTest!23456' } $visitor
 Assert ($loginReturn.BaseResponse.RequestMessage.RequestUri.AbsolutePath -eq "/Events/Details/$eventId") 'Login did not return to event details'
 Assert ($loginReturn.Content.Contains("action=`"/Events/Register/$eventId`"")) 'Authenticated applicant did not see the application form'
+$legacyLogin = Read-Page '/account/login?returnUrl=%2FTeams' $visitor
+Assert ($legacyLogin.BaseResponse.RequestMessage.RequestUri.AbsolutePath -eq '/Identity/Account/Login') 'Legacy /account/login did not redirect to /Identity/Account/Login'
+$logoutResult = Send-Form '/Identity/Account/Logout?returnUrl=%2F' @{} $visitor '/'
+Assert ($logoutResult.StatusCode -eq 200) 'Identity logout failed'
 
 # Team and project filters are combined, not applied independently.
 $teamName = "Flow Team $suffix"
