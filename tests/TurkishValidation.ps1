@@ -6,12 +6,55 @@
 $ErrorActionPreference = 'Stop'
 $BaseUrl = $BaseUrl.TrimEnd('/')
 function Assert-Turkish($condition, $message) { if (!$condition) { throw $message } }
+
+function Invoke-Http($uri, $session = $null, $method = 'Get', $body = $null, $contentType = $null, [switch]$AllowError) {
+    $params = @{ Uri = $uri; Method = $method }
+    if ($PSVersionTable.PSVersion.Major -lt 6) { $params['UseBasicParsing'] = $true }
+    if ($null -ne $session) { $params['WebSession'] = $session }
+    if ($null -ne $body) { $params['Body'] = $body }
+    if ($null -ne $contentType) { $params['ContentType'] = $contentType }
+    if ($AllowError -and $PSVersionTable.PSVersion.Major -ge 7) {
+        $params['SkipHttpErrorCheck'] = $true
+        return Invoke-WebRequest @params
+    }
+    try {
+        return Invoke-WebRequest @params
+    } catch {
+        if ($AllowError -and $_.Exception.Response) {
+            $resp = $_.Exception.Response
+            $stream = $resp.GetResponseStream()
+            $content = ''
+            if ($stream) {
+                $reader = New-Object System.IO.StreamReader($stream, [System.Text.Encoding]::UTF8)
+                $content = $reader.ReadToEnd()
+                $reader.Close()
+            }
+            return [PSCustomObject]@{
+                StatusCode = [int]$resp.StatusCode
+                Content = $content
+                BaseResponse = $resp
+            }
+        }
+        throw
+    }
+}
+
+function Get-FinalPath($response) {
+    if ($response.BaseResponse.RequestMessage -and $response.BaseResponse.RequestMessage.RequestUri) {
+        return $response.BaseResponse.RequestMessage.RequestUri.AbsolutePath
+    }
+    if ($response.BaseResponse.ResponseUri) {
+        return $response.BaseResponse.ResponseUri.AbsolutePath
+    }
+    return ''
+}
+
 function Post-TurkishForm($path, $body, $session) {
-    $page = Invoke-WebRequest "$BaseUrl$path" -WebSession $session
+    $page = Invoke-Http "$BaseUrl$path" $session
     $token = [regex]::Match($page.Content, 'name="__RequestVerificationToken"[^>]*value="([^"]+)"').Groups[1].Value
     Assert-Turkish (![string]::IsNullOrEmpty($token)) "Token bulunamadı: $path"
     $body['__RequestVerificationToken'] = $token
-    return Invoke-WebRequest "$BaseUrl$path" -WebSession $session -Method Post -ContentType 'application/x-www-form-urlencoded' -Body $body -SkipHttpErrorCheck
+    return Invoke-Http "$BaseUrl$path" $session 'Post' $body 'application/x-www-form-urlencoded' -AllowError
 }
 function Summary-Text($page) {
     $html = [System.Net.WebUtility]::HtmlDecode($page.Content)
@@ -22,7 +65,7 @@ function Expect-Error($page, $message) {
     Assert-Turkish ((Summary-Text $page).Contains($message)) "Türkçe hata bulunamadı: $message"
 }
 $visitor = New-Object Microsoft.PowerShell.Commands.WebRequestSession
-$registerPage = Invoke-WebRequest "$BaseUrl/Identity/Account/Register" -WebSession $visitor
+$registerPage = Invoke-Http "$BaseUrl/Identity/Account/Register" $visitor
 $decoded = [System.Net.WebUtility]::HtmlDecode($registerPage.Content)
 Assert-Turkish ($decoded.Contains('data-val-required="E-posta zorunludur."')) 'İstemci Required mesajı Türkçe değil.'
 Assert-Turkish ($decoded.Contains('data-val-minlength="Şifre en az 8 karakter olmalıdır."')) 'İstemci şifre uzunluk mesajı Türkçe değil.'
@@ -49,7 +92,7 @@ foreach ($case in @(
     @{ Password = 'Abcdefg1'; Message = 'Şifre en az bir özel karakter (! @ # vb.) içermelidir.' }
 )) { Expect-Error (Post-TurkishForm '/Identity/Account/Register' (Registration-Body $case.Password) $visitor) $case.Message }
 $registered = Post-TurkishForm '/Identity/Account/Register' (Registration-Body 'ValidPass!234') $visitor
-Assert-Turkish ($registered.BaseResponse.RequestMessage.RequestUri.AbsolutePath -eq '/') 'Geçerli şifreyle kayıt başarısız.'
+Assert-Turkish ((Get-FinalPath $registered) -eq '/') 'Geçerli şifreyle kayıt başarısız.'
 $second = New-Object Microsoft.PowerShell.Commands.WebRequestSession
 Expect-Error (Post-TurkishForm '/Identity/Account/Register' (Registration-Body 'ValidPass!234') $second) "$email adresiyle kayıtlı bir kullanıcı zaten var."
 Expect-Error (Post-TurkishForm '/Identity/Account/Login' @{ 'Input.Email' = $email; 'Input.Password' = 'WrongPass!123' } $second) 'E-posta adresi ya da şifre hatalı.'
@@ -60,14 +103,14 @@ Expect-Error $team 'Takım adı zorunludur.'
 Expect-Error $team 'Kuruluş yılı alanı için geçerli bir değer giriniz.'
 $range = Post-TurkishForm '/admin/teams/create' @{ Name = 'Test'; Field = 'Test'; FoundedYear = '1899'; Description = 'Test' } $admin
 Expect-Error $range 'Kuruluş yılı 1900 ile 2200 arasında olmalıdır.'
-$numericPage = Invoke-WebRequest "$BaseUrl/admin/teams/create" -WebSession $admin
+$numericPage = Invoke-Http "$BaseUrl/admin/teams/create" $admin
 $numericMarkup = [regex]::Match([System.Net.WebUtility]::HtmlDecode($numericPage.Content), '<input[^>]*id="FoundedYear"[^>]*>').Value
 Assert-Turkish ($numericMarkup.Contains('data-val-required="Kuruluş yılı zorunludur."')) 'İstemci sayısal alanın zorunluluk mesajı Türkçe değil.'
 Assert-Turkish ($numericMarkup.Contains('data-val-range="Kuruluş yılı 1900 ile 2200 arasında olmalıdır."')) 'İstemci aralık mesajı Türkçe değil.'
 $eventForm = Post-TurkishForm '/admin/events/create' @{ Title = 'Test'; Description = 'Test'; StartsAtLocal = 'tarih-degil'; Location = 'Test'; Capacity = 'sayi-degil' } $admin
 Expect-Error $eventForm 'Başlangıç tarihi ve saati alanı için geçerli bir değer giriniz.'
 Expect-Error $eventForm 'Kontenjan alanı için geçerli bir değer giriniz.'
-$invalidProject = Invoke-WebRequest "$BaseUrl/api/projects" -WebSession $admin -Method Post -ContentType 'application/json' -Body '{"name":"","summary":"","status":"","teamId":0,"imageUrl":"adres-degil"}' -SkipHttpErrorCheck
+$invalidProject = Invoke-Http "$BaseUrl/api/projects" $admin 'Post' '{"name":"","summary":"","status":"","teamId":0,"imageUrl":"adres-degil"}' 'application/json' -AllowError
 Assert-Turkish ($invalidProject.StatusCode -eq 400) 'Geçersiz API formu kabul edildi.'
 $problemJson = if ($invalidProject.Content -is [byte[]]) { [System.Text.Encoding]::UTF8.GetString($invalidProject.Content) } else { [string]$invalidProject.Content }
 $problem = $problemJson | ConvertFrom-Json

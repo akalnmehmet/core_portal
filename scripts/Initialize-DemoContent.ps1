@@ -7,12 +7,16 @@
 )
 $ErrorActionPreference = 'Stop'
 function Demo-Get($path, $session) {
-    return Invoke-WebRequest "$BaseUrl$path" -WebSession $session
+    $p = @{ Uri = "$BaseUrl$path"; WebSession = $session }
+    if ($PSVersionTable.PSVersion.Major -lt 6) { $p['UseBasicParsing'] = $true }
+    return Invoke-WebRequest @p
 }
 function Demo-Post($path, $body, $session, $tokenPath = $path) {
     $page = Demo-Get $tokenPath $session
     $body['__RequestVerificationToken'] = [regex]::Match($page.Content, 'name="__RequestVerificationToken"[^>]*value="([^"]+)"').Groups[1].Value
-    return Invoke-WebRequest "$BaseUrl$path" -WebSession $session -Method Post -ContentType 'application/x-www-form-urlencoded' -Body $body
+    $p = @{ Uri = "$BaseUrl$path"; WebSession = $session; Method = 'Post'; ContentType = 'application/x-www-form-urlencoded'; Body = $body }
+    if ($PSVersionTable.PSVersion.Major -lt 6) { $p['UseBasicParsing'] = $true }
+    return Invoke-WebRequest @p
 }
 function Demo-Id($page, $name, $pattern) {
     $row = [regex]::Matches($page.Content, '(?s)<tr>.*?</tr>') | Where-Object { [System.Net.WebUtility]::HtmlDecode($_.Value).Contains($name) } | Select-Object -First 1
@@ -36,7 +40,8 @@ foreach ($project in @(
     @{ name = 'Görsel Algılama'; summary = 'Görüntülerden nesne tespiti ve takip akışını araştıran örnek proje.'; status = 'Planlandı'; teamId = $teamIds[0] },
     @{ name = 'Topluluk Bilgi Panosu'; summary = 'Etkinlik ve duyuruları bir araya getiren örnek web uygulaması.'; status = 'Tamamlandı'; teamId = $teamIds[1] }
 )) {
-    $null = Invoke-RestMethod "$BaseUrl/api/projects" -Method Post -WebSession $admin -ContentType 'application/json' -Body ($project | ConvertTo-Json)
+    $jsonBytes = [System.Text.Encoding]::UTF8.GetBytes(($project | ConvertTo-Json))
+    $null = Invoke-RestMethod "$BaseUrl/api/projects" -Method Post -WebSession $admin -ContentType 'application/json; charset=utf-8' -Body $jsonBytes
 }
 $eventIds = @()
 foreach ($event in @(
@@ -44,7 +49,8 @@ foreach ($event in @(
     @{ title = 'Robotik Proje Buluşması'; description = 'Takımların çalışmalarını paylaştığı örnek etkinlik. Gösterim verisidir.'; startsAt = [DateTime]::UtcNow.AddDays(14).ToString('o'); location = 'Örnek Toplantı Salonu'; capacity = 20 },
     @{ title = 'Geçmiş Dönem Tanışma Etkinliği'; description = 'Geçmiş etkinlik filtresini denemek için hazırlanmış örnek kayıt.'; startsAt = [DateTime]::UtcNow.AddDays(-7).ToString('o'); location = 'Örnek Kampüs Alanı'; capacity = 50 }
 )) {
-    $created = Invoke-RestMethod "$BaseUrl/api/events" -Method Post -WebSession $admin -ContentType 'application/json' -Body ($event | ConvertTo-Json)
+    $jsonBytes = [System.Text.Encoding]::UTF8.GetBytes(($event | ConvertTo-Json))
+    $created = Invoke-RestMethod "$BaseUrl/api/events" -Method Post -WebSession $admin -ContentType 'application/json; charset=utf-8' -Body $jsonBytes
     $eventIds += [int]$created.id
 }
 foreach ($announcement in @(

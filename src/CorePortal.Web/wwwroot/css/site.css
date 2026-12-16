@@ -125,15 +125,16 @@ a:hover {
 
 .navbar-nav .nav-link {
   font-family: 'Space Grotesk', system-ui, sans-serif;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 600;
   color: #94a3b8 !important;
-  padding: 0.5rem 1rem !important;
+  padding: 0.5rem 0.72rem !important;
   border-radius: 6px;
   transition: all 0.2s ease;
   position: relative;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
 .navbar-nav .nav-link:hover,

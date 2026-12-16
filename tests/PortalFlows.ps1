@@ -7,8 +7,51 @@ $ErrorActionPreference = 'Stop'
 $BaseUrl = $BaseUrl.TrimEnd('/')
 $suffix = [guid]::NewGuid().ToString('N').Substring(0, 8)
 function Assert($condition, $message) { if (!$condition) { throw $message } }
+
+function Invoke-Http($uri, $session = $null, $method = 'Get', $body = $null, $contentType = $null, [switch]$AllowError) {
+    $params = @{ Uri = $uri; Method = $method }
+    if ($PSVersionTable.PSVersion.Major -lt 6) { $params['UseBasicParsing'] = $true }
+    if ($null -ne $session) { $params['WebSession'] = $session }
+    if ($null -ne $body) { $params['Body'] = $body }
+    if ($null -ne $contentType) { $params['ContentType'] = $contentType }
+    if ($AllowError -and $PSVersionTable.PSVersion.Major -ge 7) {
+        $params['SkipHttpErrorCheck'] = $true
+        return Invoke-WebRequest @params
+    }
+    try {
+        return Invoke-WebRequest @params
+    } catch {
+        if ($AllowError -and $_.Exception.Response) {
+            $resp = $_.Exception.Response
+            $stream = $resp.GetResponseStream()
+            $content = ''
+            if ($stream) {
+                $reader = New-Object System.IO.StreamReader($stream, [System.Text.Encoding]::UTF8)
+                $content = $reader.ReadToEnd()
+                $reader.Close()
+            }
+            return [PSCustomObject]@{
+                StatusCode = [int]$resp.StatusCode
+                Content = $content
+                BaseResponse = $resp
+            }
+        }
+        throw
+    }
+}
+
+function Get-FinalUri($response) {
+    if ($response.BaseResponse.RequestMessage -and $response.BaseResponse.RequestMessage.RequestUri) {
+        return $response.BaseResponse.RequestMessage.RequestUri
+    }
+    if ($response.BaseResponse.ResponseUri) {
+        return $response.BaseResponse.ResponseUri
+    }
+    return $null
+}
+
 function Read-Page($path, $session) {
-    $p = Invoke-WebRequest "$BaseUrl$path" -WebSession $session -SkipHttpErrorCheck
+    $p = Invoke-Http "$BaseUrl$path" $session -AllowError
     Assert ($p.StatusCode -eq 200) "GET $path returned $($p.StatusCode)"
     return $p
 }
@@ -17,7 +60,7 @@ function Send-Form($path, $body, $session, $tokenPath = $path) {
     $token = [regex]::Match($page.Content, 'name="__RequestVerificationToken"[^>]*value="([^"]+)"').Groups[1].Value
     Assert (![string]::IsNullOrEmpty($token)) "Missing token at $tokenPath"
     $body['__RequestVerificationToken'] = $token
-    return Invoke-WebRequest "$BaseUrl$path" -Method Post -Body $body -ContentType 'application/x-www-form-urlencoded' -WebSession $session -SkipHttpErrorCheck
+    return Invoke-Http "$BaseUrl$path" $session 'Post' $body 'application/x-www-form-urlencoded' -AllowError
 }
 function Row-Id($page, $name, $pattern) {
     $row = [regex]::Matches($page.Content, '(?s)<tr>.*?</tr>') | Where-Object { $_.Value.Contains($name) } | Select-Object -First 1
@@ -73,13 +116,16 @@ Assert ($invalid.Content.Contains('validation-summary-errors')) 'Announcement va
 # Admin event form uses local time; record UTC conversion through the API.
 $eventTitle = "Flow Event $suffix"
 $localDate = (Get-Date).AddDays(3).ToString('yyyy-MM-ddTHH:mm')
-$eventBody = @{ Title = $eventTitle; Description = 'Event managed through MVC.'; StartsAtLocal = $localDate; Location = 'Flow Campus'; Capacity = '1' }
+$posterUrl = "$BaseUrl/images/event-workshop.svg"
+$eventBody = @{ Title = $eventTitle; Description = 'Event managed through MVC.'; StartsAtLocal = $localDate; Location = 'Flow Campus'; Capacity = '1'; PosterUrl = $posterUrl }
 $createdEvent = Send-Form '/admin/events/create' $eventBody $admin
 Assert ($createdEvent.StatusCode -eq 200) 'Event create failed'
 $eventId = Row-Id $createdEvent $eventTitle '/admin/events/(\d+)/edit'
 $apiEvent = Invoke-RestMethod "$BaseUrl/api/events/$eventId"
 $expectedUtc = [DateTime]::SpecifyKind([DateTime]::ParseExact($localDate, 'yyyy-MM-ddTHH:mm', $null), [DateTimeKind]::Local).ToUniversalTime()
 Assert (([DateTime]$apiEvent.startsAt).ToUniversalTime() -eq $expectedUtc) 'Local to UTC conversion mismatch'
+$eventDetailWithPoster = Read-Page "/Events/Details/$eventId" $member
+Assert ($eventDetailWithPoster.Content.Contains($posterUrl)) 'Event detail did not render poster image'
 $invalidEvent = Send-Form '/admin/events/create' @{ Title = 'Invalid'; Description = 'Missing date'; Location = 'Campus'; Capacity = '0' } $admin
 Assert ($invalidEvent.Content.Contains('validation-summary-errors')) 'Event validation missing'
 
@@ -91,10 +137,10 @@ $loginLink = [regex]::Match($visitorDetails.Content, 'href="(/Identity/Account/L
 Assert (![string]::IsNullOrEmpty($loginLink)) 'Anonymous event detail has no login return link'
 $loginLink = [System.Net.WebUtility]::HtmlDecode($loginLink)
 $loginReturn = Send-Form $loginLink @{ 'Input.Email' = "flow-one-$suffix@example.test"; 'Input.Password' = 'FlowTest!23456' } $visitor
-Assert ($loginReturn.BaseResponse.RequestMessage.RequestUri.AbsolutePath -eq "/Events/Details/$eventId") 'Login did not return to event details'
+Assert ((Get-FinalUri $loginReturn).AbsolutePath -eq "/Events/Details/$eventId") 'Login did not return to event details'
 Assert ($loginReturn.Content.Contains("action=`"/Events/Register/$eventId`"")) 'Authenticated applicant did not see the application form'
 $legacyLogin = Read-Page '/account/login?returnUrl=%2FTeams' $visitor
-Assert ($legacyLogin.BaseResponse.RequestMessage.RequestUri.AbsolutePath -eq '/Identity/Account/Login') 'Legacy /account/login did not redirect to /Identity/Account/Login'
+Assert ((Get-FinalUri $legacyLogin).AbsolutePath -eq '/Identity/Account/Login') 'Legacy /account/login did not redirect to /Identity/Account/Login'
 $logoutResult = Send-Form '/Identity/Account/Logout?returnUrl=%2F' @{} $visitor '/'
 Assert ($logoutResult.StatusCode -eq 200) 'Identity logout failed'
 
@@ -103,9 +149,11 @@ $teamName = "Flow Team $suffix"
 $teamCreated = Send-Form '/admin/teams/create' @{ Name = $teamName; Field = "FlowField$suffix"; FoundedYear = '2026'; Description = 'Research team.' } $admin
 $teamId = Row-Id $teamCreated $teamName '/admin/teams/(\d+)/edit'
 $projectName = "Flow Project $suffix"
-$null = Send-Form '/admin/projects/create' @{ Name = $projectName; Summary = 'Searchable project'; Status = "FlowStatus$suffix"; TeamId = $teamId } $admin
+$projectImageUrl = "$BaseUrl/images/project-robotics.svg"
+$null = Send-Form '/admin/projects/create' @{ Name = $projectName; Summary = 'Searchable project'; Status = "FlowStatus$suffix"; TeamId = $teamId; ImageUrl = $projectImageUrl } $admin
 $filtered = Read-Page "/Projects?q=$suffix&teamId=$teamId&status=FlowStatus$suffix" $member
 Assert ($filtered.Content.Contains($projectName)) 'Combined project filter failed'
+Assert ($filtered.Content.Contains($projectImageUrl)) 'Project card did not render project image'
 $filtered = Read-Page "/Projects?q=$suffix&teamId=$teamId&status=not-existing" $member
 Assert (!$filtered.Content.Contains($projectName)) 'Project status filter ignored'
 $filtered = Read-Page "/Teams?q=$suffix&field=FlowField$suffix" $member
@@ -135,7 +183,7 @@ Assert (!$pendingEvent.Content.Contains("action=`"/Events/Register/$eventId`""))
 $pendingTeam = Read-Page "/Teams/Details/$teamId" $member
 Assert ($pendingTeam.Content.Contains('data-application-status="Pending"')) 'Pending team status not shown on detail'
 $repeatForm = Read-Page "/Teams/Apply/$teamId" $member
-Assert ($repeatForm.BaseResponse.RequestMessage.RequestUri.AbsolutePath -eq "/Teams/Details/$teamId") 'Repeat team application still opens an empty form'
+Assert ((Get-FinalUri $repeatForm).AbsolutePath -eq "/Teams/Details/$teamId") 'Repeat team application still opens an empty form'
 $otherDetails = Read-Page "/Events/Details/$eventId" $other
 Assert (!$otherDetails.Content.Contains('data-application-status=')) 'Application state leaked to another user'
 Assert ([System.Net.WebUtility]::HtmlDecode($otherDetails.Content).Contains('kontenjanı doldu')) 'Full event message missing'
@@ -149,14 +197,13 @@ foreach ($kind in @('events', 'teams')) {
     $id = if ($kind -eq 'events') { $eventApplicationId } else { $teamApplicationId }
     $decision = Send-Form "/admin/applications/$kind/$id/status" @{ status = 'Approved'; filterStatus = 'Pending' } $admin '/admin/applications?status=Pending'
     Assert ($decision.StatusCode -eq 200) "Approval failed: $kind"
-    Assert ($decision.BaseResponse.RequestMessage.RequestUri.Query.Contains('status=Pending')) "Application filter lost after decision: $kind"
+    Assert ((Get-FinalUri $decision).Query.Contains('status=Pending')) "Application filter lost after decision: $kind"
 }
 $approvedEvent = Read-Page "/Events/Details/$eventId" $member
 Assert ($approvedEvent.Content.Contains('data-application-status="Approved"')) 'Approved event status not reflected on detail'
 $approvedTeam = Read-Page "/Teams/Details/$teamId" $member
 Assert ($approvedTeam.Content.Contains('data-application-status="Approved"')) 'Approved team status not reflected on detail'
 $profile = Read-Page '/profile' $member
-$decodedProfile = [System.Net.WebUtility]::HtmlDecode($profile.Content)
 Assert ([regex]::Matches($profile.Content, '<article[^>]*data-application-status="Approved"').Count -eq 2) 'Approved decisions did not reach profile'
 $otherProfile = Read-Page '/profile' $other
 Assert (!$otherProfile.Content.Contains($eventTitle) -and !$otherProfile.Content.Contains($teamName)) 'Applications leaked across profiles'
@@ -182,17 +229,17 @@ Assert ($blockedEdit.Content.Contains('validation-summary-errors')) 'MVC capacit
 $apiEvent = Invoke-RestMethod "$BaseUrl/api/events/$eventId"
 Assert ($apiEvent.capacity -eq 2) 'Invalid capacity update changed data'
 $apiBody = @{ title = $eventTitle; description = 'API capacity guard'; startsAt = $expectedUtc.ToString('o'); location = 'Campus'; capacity = 1 } | ConvertTo-Json
-$apiBlocked = Invoke-WebRequest "$BaseUrl/api/events/$eventId" -WebSession $admin -Method Put -ContentType 'application/json' -Body $apiBody -SkipHttpErrorCheck
+$apiBlocked = Invoke-Http "$BaseUrl/api/events/$eventId" $admin 'Put' $apiBody 'application/json' -AllowError
 Assert ($apiBlocked.StatusCode -eq 409) 'API capacity reduction bypassed active applications'
 
 # Role, antiforgery and enum boundaries.
 foreach ($path in @('/admin/events', '/admin/announcements', '/admin/applications', '/admin/users')) {
-    $forbidden = Invoke-WebRequest "$BaseUrl$path" -WebSession $member -SkipHttpErrorCheck
+    $forbidden = Invoke-Http "$BaseUrl$path" $member -AllowError
     Assert ($forbidden.StatusCode -eq 403) "Member entered $path"
 }
 $forbiddenWrite = Send-Form '/admin/announcements/create' @{ Title = 'Unauthorized'; Content = 'Unauthorized' } $member '/profile'
 Assert ($forbiddenWrite.StatusCode -eq 403) 'Member wrote admin content'
-$noToken = Invoke-WebRequest "$BaseUrl/admin/applications/events/$eventApplicationId/status" -WebSession $admin -Method Post -Body @{ status = 'Rejected' } -SkipHttpErrorCheck
+$noToken = Invoke-Http "$BaseUrl/admin/applications/events/$eventApplicationId/status" $admin 'Post' @{ status = 'Rejected' } 'application/x-www-form-urlencoded' -AllowError
 Assert ($noToken.StatusCode -eq 400) 'Missing antiforgery token accepted'
 foreach ($bad in @(@{ status = '999' }, @{ status = 'nonsense' }, @{})) {
     $invalidStatus = Send-Form "/admin/applications/events/$eventApplicationId/status" $bad $admin '/admin/applications'
@@ -211,10 +258,28 @@ $racers = foreach ($raceSession in @($member, $other)) {
     $page = Read-Page "/Events/Details/$($race.id)" $raceSession
     @{ Session = $raceSession; Token = [regex]::Match($page.Content, 'name="__RequestVerificationToken"[^>]*value="([^"]+)"').Groups[1].Value }
 }
-$raceCodes = $racers | ForEach-Object -Parallel {
-    $response = Invoke-WebRequest $using:raceUrl -WebSession $_.Session -Method Post -Body @{ __RequestVerificationToken = $_.Token } -ContentType 'application/x-www-form-urlencoded' -SkipHttpErrorCheck
-    $response.StatusCode
-} -ThrottleLimit 2
+$pool = [runspacefactory]::CreateRunspacePool(1, 2)
+$pool.Open()
+try {
+    $jobs = foreach ($racer in $racers) {
+        $ps = [powershell]::Create()
+        $ps.RunspacePool = $pool
+        [void]$ps.AddScript({
+            param($url, $sess, $tok, $isPs5)
+            $p = @{ Uri = $url; WebSession = $sess; Method = 'Post'; Body = @{ __RequestVerificationToken = $tok }; ContentType = 'application/x-www-form-urlencoded' }
+            if ($isPs5) { $p['UseBasicParsing'] = $true } else { $p['SkipHttpErrorCheck'] = $true }
+            try { return (Invoke-WebRequest @p).StatusCode }
+            catch { if ($_.Exception.Response) { return [int]$_.Exception.Response.StatusCode } throw }
+        }).AddArgument($raceUrl).AddArgument($racer.Session).AddArgument($racer.Token).AddArgument($PSVersionTable.PSVersion.Major -lt 6)
+        @{ Ps = $ps; Handle = $ps.BeginInvoke() }
+    }
+    $raceCodes = foreach ($job in $jobs) {
+        try { $job.Ps.EndInvoke($job.Handle) } finally { $job.Ps.Dispose() }
+    }
+} finally {
+    $pool.Close()
+    $pool.Dispose()
+}
 Assert (@($raceCodes | Where-Object { $_ -ne 200 }).Count -eq 0) 'Concurrent registration returned a server error'
 $raceOwners = 0
 foreach ($raceSession in @($member, $other)) {
@@ -222,13 +287,13 @@ foreach ($raceSession in @($member, $other)) {
     if ($p.Content.Contains($raceTitle)) { $raceOwners++ }
 }
 Assert ($raceOwners -eq 1) 'Concurrent registration exceeded the last place'
-$null = Invoke-WebRequest "$BaseUrl/api/events/$($race.id)" -WebSession $admin -Method Delete
+$null = Invoke-Http "$BaseUrl/api/events/$($race.id)" $admin 'Delete'
 
 $null = Send-Form "/admin/announcements/$announcementId/delete" @{} $admin '/admin/announcements'
-$deleted = Invoke-WebRequest "$BaseUrl/Announcements/Details/$announcementId" -SkipHttpErrorCheck
+$deleted = Invoke-Http "$BaseUrl/Announcements/Details/$announcementId" -AllowError
 Assert ($deleted.StatusCode -eq 404) 'Announcement delete failed'
 $null = Send-Form "/admin/events/$eventId/delete" @{} $admin '/admin/events'
-$deleted = Invoke-WebRequest "$BaseUrl/api/events/$eventId" -SkipHttpErrorCheck
+$deleted = Invoke-Http "$BaseUrl/api/events/$eventId" -AllowError
 Assert ($deleted.StatusCode -eq 404) 'Event delete failed'
 $profile = Read-Page '/profile' $member
 Assert (!$profile.Content.Contains($eventTitle)) 'Deleted event remained in profile'

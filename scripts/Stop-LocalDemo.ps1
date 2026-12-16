@@ -1,16 +1,12 @@
-param([switch]$KeepFiles)
+﻿param([switch]$KeepFiles)
 $ErrorActionPreference = 'Stop'
-if (!$IsWindows -or $PSVersionTable.PSVersion.Major -lt 7) { throw 'Windows üzerinde PowerShell 7 gereklidir.' }
+if ($env:OS -ne 'Windows_NT') { throw 'Bu yardımcı Windows gerektirir.' }
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path.TrimEnd('\')
 $demoRoot = Join-Path $repo '.localdemo'
+$tempDemoRoot = Join-Path $env:TEMP 'core-portal-localdemo'
 $settingsPath = Join-Path $demoRoot 'current.json'
 if (!(Test-Path $settingsPath)) { Write-Output 'Açık demo oturumu bulunamadı.'; return }
 $settings = Get-Content -LiteralPath $settingsPath -Raw | ConvertFrom-Json
-$runPath = (Resolve-Path $settings.RunPath).Path
-if (!$runPath.StartsWith($demoRoot + '\run-', [StringComparison]::OrdinalIgnoreCase)) { throw 'Demo çalışma klasörü beklenen konumda değil.' }
-$pgData = (Resolve-Path $settings.PgData).Path
-if ($pgData -ne (Join-Path $runPath 'pgdata')) { throw 'Demo veritabanı yolu geçersiz.' }
-if ($settings.AppDll -ne (Join-Path $runPath 'app/CorePortal.Web.dll')) { throw 'Demo uygulama yolu geçersiz.' }
 $app = Get-Process -Id ([int]$settings.AppPid) -ErrorAction SilentlyContinue
 if ($app) {
     $processInfo = Get-CimInstance Win32_Process -Filter "ProcessId=$($app.Id)"
@@ -20,18 +16,36 @@ if ($app) {
     Stop-Process -Id $app.Id -Force
     $app.WaitForExit()
 }
-$pgCtl = Join-Path $settings.PostgresBin 'pg_ctl.exe'
-& $pgCtl -D $pgData status | Out-Null
-if ($LASTEXITCODE -eq 0) {
-    & $pgCtl -D $pgData -m fast -w stop
-    if ($LASTEXITCODE -ne 0) { throw 'Demo PostgreSQL kapatılamadı; dosyalar korundu.' }
-} elseif ($LASTEXITCODE -ne 3) { throw 'Demo PostgreSQL durumu belirlenemedi; dosyalar korundu.' }
-if ($KeepFiles) {
-    Copy-Item -LiteralPath $settingsPath -Destination (Join-Path $runPath 'demo-settings.json')
-    Write-Output "Demo kapatıldı; dosyalar korundu: $runPath"
+if ($settings.PgData -and (Test-Path $settings.PgData)) {
+    $pgData = (Resolve-Path $settings.PgData).Path
+    $pgCtl = Join-Path $settings.PostgresBin 'pg_ctl.exe'
+    & $pgCtl -D $pgData status 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) {
+        & $pgCtl -D $pgData -m fast -w stop 2>$null | Out-Null
+    }
+}
+if ($settings.PgPid) {
+    $pgProc = Get-Process -Id ([int]$settings.PgPid) -ErrorAction SilentlyContinue
+    if ($pgProc -and $pgProc.ProcessName -eq 'postgres') {
+        Stop-Process -Id $pgProc.Id -Force -ErrorAction SilentlyContinue
+    }
+}
+Start-Sleep -Milliseconds 300
+if ($settings.RunPath -and (Test-Path $settings.RunPath)) {
+    $runPath = (Resolve-Path $settings.RunPath).Path
+    $allowed1 = $demoRoot + '\run-'
+    $allowed2 = $tempDemoRoot + '\run-'
+    if (!$runPath.StartsWith($allowed1, [StringComparison]::OrdinalIgnoreCase) -and !$runPath.StartsWith($allowed2, [StringComparison]::OrdinalIgnoreCase)) {
+        throw 'Demo çalışma klasörü beklenen konumda değil.'
+    }
+    if ($KeepFiles) {
+        Copy-Item -LiteralPath $settingsPath -Destination (Join-Path $runPath 'demo-settings.json')
+        Write-Output "Demo kapatıldı; dosyalar korundu: $runPath"
+    } else {
+        Remove-Item -LiteralPath $runPath -Recurse -Force -ErrorAction SilentlyContinue
+        Write-Output 'Demo kapatıldı; örnek veritabanı, giriş bilgileri ve dosyaları temizlendi.'
+    }
 } else {
-    # runPath has been resolved and verified to be inside this repository's demo root.
-    Remove-Item -LiteralPath $runPath -Recurse -Force
-    Write-Output 'Demo kapatıldı; örnek veritabanı, giriş bilgileri ve dosyaları temizlendi.'
+    Write-Output 'Demo kayıtları temizlendi (eski çalışma klasörü mevcut değildi).'
 }
 Remove-Item -LiteralPath $settingsPath -Force
