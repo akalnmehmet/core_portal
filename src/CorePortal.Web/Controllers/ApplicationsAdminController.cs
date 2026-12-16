@@ -7,44 +7,85 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CorePortal.Web.Controllers;
 
+// Yöneticinin etkinlik ve takım başvurularını filtreleyip onaylama/reddetme/beklemeye alma kararlarını yönetir.
 [Authorize(Roles = "Admin"), Route("admin/applications")]
-public class ApplicationsAdminController(ApplicationDbContext db) : Controller
+public class ApplicationsAdminController : Controller
 {
+    private readonly ApplicationDbContext _context;
+
+    public ApplicationsAdminController(ApplicationDbContext context)
+    {
+        _context = context;
+    }
+
     [HttpGet("")]
     public async Task<IActionResult> Index(ApplicationStatus? status)
     {
-        if (!ModelState.IsValid || status.HasValue && !Enum.IsDefined(status.Value)) return BadRequest();
-        var events = db.EventRegistrations.AsNoTracking().Include(x => x.Event).Include(x => x.User).AsQueryable();
-        var teams = db.TeamApplications.AsNoTracking().Include(x => x.Team).Include(x => x.User).AsQueryable();
+        if (!ModelState.IsValid || (status.HasValue && !Enum.IsDefined(status.Value)))
+        {
+            return BadRequest();
+        }
+
+        var eventQuery = _context.EventRegistrations
+            .AsNoTracking()
+            .Include(x => x.Event)
+            .Include(x => x.User)
+            .AsQueryable();
+
+        var teamQuery = _context.TeamApplications
+            .AsNoTracking()
+            .Include(x => x.Team)
+            .Include(x => x.User)
+            .AsQueryable();
+
         if (status.HasValue)
         {
-            events = events.Where(x => x.Status == status.Value);
-            teams = teams.Where(x => x.Status == status.Value);
+            eventQuery = eventQuery.Where(x => x.Status == status.Value);
+            teamQuery = teamQuery.Where(x => x.Status == status.Value);
         }
-        return View(new ApplicationsViewModel(await events.OrderByDescending(x => x.AppliedAt).ToListAsync(),
-            await teams.OrderByDescending(x => x.AppliedAt).ToListAsync(), status));
+
+        var viewModel = new ApplicationsViewModel(
+            await eventQuery.OrderByDescending(x => x.AppliedAt).ToListAsync(),
+            await teamQuery.OrderByDescending(x => x.AppliedAt).ToListAsync(),
+            status);
+
+        return View(viewModel);
     }
 
     [HttpPost("events/{id:int}/status"), ValidateAntiForgeryToken]
     public async Task<IActionResult> EventStatus(int id, ApplicationStatus? status, ApplicationStatus? filterStatus)
     {
-        if (!ModelState.IsValid || !status.HasValue || !Enum.IsDefined(status.Value)) return BadRequest();
-        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
-        var item = await db.EventRegistrations.Include(x => x.Event).FirstOrDefaultAsync(x => x.Id == id);
-        if (item is null) return NotFound();
-        if (item.Status == ApplicationStatus.Rejected && status != ApplicationStatus.Rejected)
+        if (!ModelState.IsValid || !status.HasValue || !Enum.IsDefined(status.Value))
         {
-            var occupied = await db.EventRegistrations.CountAsync(x => x.EventId == item.EventId && x.Status != ApplicationStatus.Rejected);
-            if (occupied >= item.Event.Capacity)
+            return BadRequest();
+        }
+
+        await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        var kayit = await _context.EventRegistrations
+            .Include(x => x.Event)
+            .FirstOrDefaultAsync(x => x.Id == id);
+
+        if (kayit is null)
+        {
+            return NotFound();
+        }
+
+        if (kayit.Status == ApplicationStatus.Rejected && status != ApplicationStatus.Rejected)
+        {
+            var occupied = await _context.EventRegistrations
+                .CountAsync(x => x.EventId == kayit.EventId && x.Status != ApplicationStatus.Rejected);
+
+            if (occupied >= kayit.Event.Capacity)
             {
                 TempData["Message"] = "Etkinlik dolu; reddedilen başvuru yeniden etkinleştirilemedi.";
                 return ReturnToList(filterStatus);
             }
         }
-        item.Status = status.Value;
+
+        kayit.Status = status.Value;
         try
         {
-            await db.SaveChangesAsync();
+            await _context.SaveChangesAsync();
             await transaction.CommitAsync();
             TempData["Message"] = "Etkinlik başvurusunun durumu güncellendi.";
         }
@@ -52,21 +93,33 @@ public class ApplicationsAdminController(ApplicationDbContext db) : Controller
         {
             TempData["Message"] = "Başvuru başka bir işlemde değişti. Güncel durumu kontrol edip tekrar deneyin.";
         }
+
         return ReturnToList(filterStatus);
     }
 
     [HttpPost("teams/{id:int}/status"), ValidateAntiForgeryToken]
     public async Task<IActionResult> TeamStatus(int id, ApplicationStatus? status, ApplicationStatus? filterStatus)
     {
-        if (!ModelState.IsValid || !status.HasValue || !Enum.IsDefined(status.Value)) return BadRequest();
-        var item = await db.TeamApplications.FindAsync(id);
-        if (item is null) return NotFound();
-        item.Status = status.Value;
-        await db.SaveChangesAsync();
+        if (!ModelState.IsValid || !status.HasValue || !Enum.IsDefined(status.Value))
+        {
+            return BadRequest();
+        }
+
+        var basvuru = await _context.TeamApplications.FindAsync(id);
+        if (basvuru is null)
+        {
+            return NotFound();
+        }
+
+        basvuru.Status = status.Value;
+        await _context.SaveChangesAsync();
         TempData["Message"] = "Takım başvurusunun durumu güncellendi.";
         return ReturnToList(filterStatus);
     }
 
-    private RedirectToActionResult ReturnToList(ApplicationStatus? filterStatus) => RedirectToAction(nameof(Index),
-        new { status = filterStatus.HasValue && Enum.IsDefined(filterStatus.Value) ? filterStatus : null });
+    private RedirectToActionResult ReturnToList(ApplicationStatus? filterStatus) =>
+        RedirectToAction(nameof(Index), new
+        {
+            status = filterStatus.HasValue && Enum.IsDefined(filterStatus.Value) ? filterStatus : null
+        });
 }

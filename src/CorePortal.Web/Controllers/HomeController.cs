@@ -1,30 +1,46 @@
 using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
-using CorePortal.Web.Models;
 using CorePortal.Web.Data;
+using CorePortal.Web.Models;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace CorePortal.Web.Controllers;
 
-public class HomeController(ApplicationDbContext db) : Controller
+// Ana sayfa vitrinini, Hakkımızda ekranını ve genel hata sayfasını sunan denetleyici.
+public class HomeController : Controller
 {
+    private readonly ApplicationDbContext _context;
+
+    public HomeController(ApplicationDbContext context)
+    {
+        _context = context;
+    }
+
     public async Task<IActionResult> Index()
     {
         var now = DateTime.UtcNow;
-        return View(new HomeViewModel(await db.Teams.CountAsync(), await db.Projects.CountAsync(),
-            await db.Events.CountAsync(x => x.StartsAt > now),
-            await db.Announcements.AsNoTracking().Include(x => x.Author)
-                .OrderByDescending(x => x.PublishedAt).ThenByDescending(x => x.Id).Take(3).ToListAsync(),
-            await db.Events.AsNoTracking().Where(x => x.StartsAt > now)
-                .OrderBy(x => x.StartsAt).Take(3).ToListAsync()));
+        var viewModel = new HomeViewModel(
+            await _context.Teams.CountAsync(),
+            await _context.Projects.CountAsync(),
+            await _context.Events.CountAsync(x => x.StartsAt > now),
+            await _context.Announcements.AsNoTracking()
+                .Include(x => x.Author)
+                .OrderByDescending(x => x.PublishedAt)
+                .ThenByDescending(x => x.Id)
+                .Take(3)
+                .ToListAsync(),
+            await _context.Events.AsNoTracking()
+                .Where(x => x.StartsAt > now)
+                .OrderBy(x => x.StartsAt)
+                .Take(3)
+                .ToListAsync());
+
+        return View(viewModel);
     }
 
     public IActionResult About() => View();
 
-    public IActionResult Privacy()
-    {
-        return View();
-    }
+    public IActionResult Privacy() => View();
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()

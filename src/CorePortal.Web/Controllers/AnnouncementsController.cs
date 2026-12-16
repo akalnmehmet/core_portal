@@ -5,24 +5,47 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CorePortal.Web.Controllers;
 
-public class AnnouncementsController(ApplicationDbContext db) : Controller
+// Topluluk duyurularının arama, listeleme ve detay görüntüleme işlemlerini yürütür.
+public class AnnouncementsController : Controller
 {
+    private readonly ApplicationDbContext _context;
+
+    public AnnouncementsController(ApplicationDbContext context)
+    {
+        _context = context;
+    }
+
     public async Task<IActionResult> Index(string? q)
     {
         q = PortalText.Search(q);
         ViewBag.Query = q;
-        var query = db.Announcements.AsNoTracking().Include(x => x.Author).AsQueryable();
+
+        var query = _context.Announcements
+            .AsNoTracking()
+            .Include(x => x.Author)
+            .AsQueryable();
+
         if (q is not null)
         {
             var pattern = PortalText.Pattern(q);
             query = query.Where(x => EF.Functions.ILike(x.Title, pattern) || EF.Functions.ILike(x.Content, pattern));
         }
-        return View(await query.OrderByDescending(x => x.PublishedAt).ThenByDescending(x => x.Id).ToListAsync());
+
+        var duyurular = await query
+            .OrderByDescending(x => x.PublishedAt)
+            .ThenByDescending(x => x.Id)
+            .ToListAsync();
+
+        return View(duyurular);
     }
 
     public async Task<IActionResult> Details(int id)
     {
-        var item = await db.Announcements.AsNoTracking().Include(x => x.Author).FirstOrDefaultAsync(x => x.Id == id);
-        return item is null ? NotFound() : View(item);
+        var duyuru = await _context.Announcements
+            .AsNoTracking()
+            .Include(x => x.Author)
+            .FirstOrDefaultAsync(x => x.Id == id);
+
+        return duyuru is null ? NotFound() : View(duyuru);
     }
 }

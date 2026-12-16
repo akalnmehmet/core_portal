@@ -1,37 +1,53 @@
 using System.Net.Http.Json;
-using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 
 namespace CorePortal.Web.Services;
 
-public sealed class GitHubRepositoryService(HttpClient client, IConfiguration configuration, ILogger<GitHubRepositoryService> logger)
+// Yapılandırılan GitHub kullanıcı veya organizasyon hesabının açık depolarını okur.
+public sealed class GitHubRepositoryService
 {
+    private readonly HttpClient _httpClient;
+    private readonly IConfiguration _configuration;
+    private readonly ILogger<GitHubRepositoryService> _logger;
+
+    public GitHubRepositoryService(
+        HttpClient httpClient,
+        IConfiguration configuration,
+        ILogger<GitHubRepositoryService> logger)
+    {
+        _httpClient = httpClient;
+        _configuration = configuration;
+        _logger = logger;
+    }
+
     public async Task<IReadOnlyList<GitHubRepository>> GetRepositoriesAsync(CancellationToken cancellationToken)
     {
-        var owner = configuration["GitHub:Owner"];
-        if (string.IsNullOrWhiteSpace(owner) || !System.Text.RegularExpressions.Regex.IsMatch(owner, "^[A-Za-z0-9-]{1,39}$")) return [];
-        var ownerType = string.Equals(configuration["GitHub:OwnerType"], "organization", StringComparison.OrdinalIgnoreCase) ? "orgs" : "users";
+        var owner = _configuration["GitHub:Owner"];
+        if (string.IsNullOrWhiteSpace(owner) || !Regex.IsMatch(owner, "^[A-Za-z0-9-]{1,39}$"))
+        {
+            return [];
+        }
+
+        var ownerType = string.Equals(_configuration["GitHub:OwnerType"], "organization", StringComparison.OrdinalIgnoreCase)
+            ? "orgs"
+            : "users";
+
         try
         {
-            var repos = await client.GetFromJsonAsync<List<GitHubRepository>>(
-                $"{ownerType}/{Uri.EscapeDataString(owner)}/repos?per_page=30&sort=updated", cancellationToken);
+            var repos = await _httpClient.GetFromJsonAsync<List<GitHubRepository>>(
+                $"{ownerType}/{Uri.EscapeDataString(owner)}/repos?per_page=30&sort=updated",
+                cancellationToken);
             return repos ?? [];
         }
         catch (HttpRequestException ex)
         {
-            logger.LogWarning(ex, "GitHub depoları alınamadı");
+            _logger.LogWarning(ex, "GitHub depoları alınamadı");
             return [];
         }
         catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
         {
-            logger.LogWarning(ex, "GitHub isteği zaman aşımına uğradı");
+            _logger.LogWarning(ex, "GitHub isteği zaman aşımına uğradı");
             return [];
         }
     }
-}
-
-public sealed class GitHubRepository
-{
-    public string Name { get; set; } = "";
-    public string? Description { get; set; }
-    [JsonPropertyName("html_url")] public string HtmlUrl { get; set; } = "";
 }

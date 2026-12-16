@@ -8,24 +8,46 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CorePortal.Web.Controllers;
 
+// Yönetici panelindeki etkinlik ve duyuru CRUD işlemlerini yürüten denetleyici.
 [Authorize(Roles = "Admin"), Route("admin")]
-public class ContentAdminController(ApplicationDbContext db, UserManager<ApplicationUser> users) : Controller
+public class ContentAdminController : Controller
 {
+    private readonly ApplicationDbContext _context;
+    private readonly UserManager<ApplicationUser> _userManager;
+
+    public ContentAdminController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+    {
+        _context = context;
+        _userManager = userManager;
+    }
+
     [HttpGet("events")]
-    public async Task<IActionResult> Events() => View(await db.Events.AsNoTracking()
-        .Include(x => x.Registrations).OrderByDescending(x => x.StartsAt).ToListAsync());
+    public async Task<IActionResult> Events()
+    {
+        var etkinlikler = await _context.Events
+            .AsNoTracking()
+            .Include(x => x.Registrations)
+            .OrderByDescending(x => x.StartsAt)
+            .ToListAsync();
+        return View(etkinlikler);
+    }
 
     [HttpGet("events/create")]
-    public IActionResult CreateEvent() => View("EventForm", new EventEditForm { StartsAtLocal = DateTime.Now.AddDays(1) });
+    public IActionResult CreateEvent() =>
+        View("EventForm", new EventEditForm { StartsAtLocal = DateTime.Now.AddDays(1) });
 
     [HttpPost("events/create"), ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateEvent(EventEditForm form)
     {
-        if (!ModelState.IsValid) return View("EventForm", form);
-        var item = new Event();
-        Apply(item, form);
-        db.Events.Add(item);
-        await db.SaveChangesAsync();
+        if (!ModelState.IsValid)
+        {
+            return View("EventForm", form);
+        }
+
+        var etkinlik = new Event();
+        ApplyEventForm(etkinlik, form);
+        _context.Events.Add(etkinlik);
+        await _context.SaveChangesAsync();
         TempData["Message"] = "Etkinlik oluşturuldu.";
         return RedirectToAction(nameof(Events));
     }
@@ -33,25 +55,50 @@ public class ContentAdminController(ApplicationDbContext db, UserManager<Applica
     [HttpGet("events/{id:int}/edit")]
     public async Task<IActionResult> EditEvent(int id)
     {
-        var item = await db.Events.FindAsync(id);
-        if (item is null) return NotFound();
-        return View("EventForm", new EventEditForm { Title = item.Title, Description = item.Description,
-            StartsAtLocal = item.StartsAt.ToLocalTime(), Location = item.Location, Capacity = item.Capacity, PosterUrl = item.PosterUrl });
+        var etkinlik = await _context.Events.FindAsync(id);
+        if (etkinlik is null)
+        {
+            return NotFound();
+        }
+
+        return View("EventForm", new EventEditForm
+        {
+            Title = etkinlik.Title,
+            Description = etkinlik.Description,
+            StartsAtLocal = etkinlik.StartsAt.ToLocalTime(),
+            Location = etkinlik.Location,
+            Capacity = etkinlik.Capacity,
+            PosterUrl = etkinlik.PosterUrl
+        });
     }
 
     [HttpPost("events/{id:int}/edit"), ValidateAntiForgeryToken]
     public async Task<IActionResult> EditEvent(int id, EventEditForm form)
     {
-        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
-        var item = await db.Events.FindAsync(id);
-        if (item is null) return NotFound();
-        var occupied = await db.EventRegistrations.CountAsync(x => x.EventId == id && x.Status != ApplicationStatus.Rejected);
-        if (form.Capacity < occupied) ModelState.AddModelError(nameof(form.Capacity), "Kontenjan mevcut başvuru sayısından küçük olamaz.");
-        if (!ModelState.IsValid) return View("EventForm", form);
-        Apply(item, form);
+        await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        var etkinlik = await _context.Events.FindAsync(id);
+        if (etkinlik is null)
+        {
+            return NotFound();
+        }
+
+        var occupied = await _context.EventRegistrations
+            .CountAsync(x => x.EventId == id && x.Status != ApplicationStatus.Rejected);
+
+        if (form.Capacity < occupied)
+        {
+            ModelState.AddModelError(nameof(form.Capacity), "Kontenjan mevcut başvuru sayısından küçük olamaz.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View("EventForm", form);
+        }
+
+        ApplyEventForm(etkinlik, form);
         try
         {
-            await db.SaveChangesAsync();
+            await _context.SaveChangesAsync();
             await transaction.CommitAsync();
         }
         catch (Exception ex) when (DatabaseErrors.IsConflict(ex))
@@ -59,6 +106,7 @@ public class ContentAdminController(ApplicationDbContext db, UserManager<Applica
             TempData["Message"] = "Etkinlik başka bir işlemde değişti. Güncel bilgileri kontrol edip tekrar deneyin.";
             return RedirectToAction(nameof(EditEvent), new { id });
         }
+
         TempData["Message"] = "Etkinlik güncellendi.";
         return RedirectToAction(nameof(Events));
     }
@@ -66,28 +114,49 @@ public class ContentAdminController(ApplicationDbContext db, UserManager<Applica
     [HttpPost("events/{id:int}/delete"), ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteEvent(int id)
     {
-        var item = await db.Events.FindAsync(id);
-        if (item is null) return NotFound();
-        db.Events.Remove(item);
-        await db.SaveChangesAsync();
+        var etkinlik = await _context.Events.FindAsync(id);
+        if (etkinlik is null)
+        {
+            return NotFound();
+        }
+
+        _context.Events.Remove(etkinlik);
+        await _context.SaveChangesAsync();
         TempData["Message"] = "Etkinlik ve bağlı başvuruları silindi.";
         return RedirectToAction(nameof(Events));
     }
 
     [HttpGet("announcements")]
-    public async Task<IActionResult> Announcements() => View(await db.Announcements.AsNoTracking()
-        .Include(x => x.Author).OrderByDescending(x => x.PublishedAt).ToListAsync());
+    public async Task<IActionResult> Announcements()
+    {
+        var duyurular = await _context.Announcements
+            .AsNoTracking()
+            .Include(x => x.Author)
+            .OrderByDescending(x => x.PublishedAt)
+            .ToListAsync();
+        return View(duyurular);
+    }
 
     [HttpGet("announcements/create")]
-    public IActionResult CreateAnnouncement() => View("AnnouncementForm", new AnnouncementForm());
+    public IActionResult CreateAnnouncement() =>
+        View("AnnouncementForm", new AnnouncementForm());
 
     [HttpPost("announcements/create"), ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateAnnouncement(AnnouncementForm form)
     {
-        if (!ModelState.IsValid) return View("AnnouncementForm", form);
-        db.Announcements.Add(new Announcement { Title = form.Title.Trim(), Content = form.Content.Trim(),
-            AuthorId = users.GetUserId(User)!, PublishedAt = DateTime.UtcNow });
-        await db.SaveChangesAsync();
+        if (!ModelState.IsValid)
+        {
+            return View("AnnouncementForm", form);
+        }
+
+        _context.Announcements.Add(new Announcement
+        {
+            Title = form.Title.Trim(),
+            Content = form.Content.Trim(),
+            AuthorId = _userManager.GetUserId(User)!,
+            PublishedAt = DateTime.UtcNow
+        });
+        await _context.SaveChangesAsync();
         TempData["Message"] = "Duyuru yayımlandı.";
         return RedirectToAction(nameof(Announcements));
     }
@@ -95,18 +164,29 @@ public class ContentAdminController(ApplicationDbContext db, UserManager<Applica
     [HttpGet("announcements/{id:int}/edit")]
     public async Task<IActionResult> EditAnnouncement(int id)
     {
-        var item = await db.Announcements.FindAsync(id);
-        return item is null ? NotFound() : View("AnnouncementForm", new AnnouncementForm { Title = item.Title, Content = item.Content });
+        var duyuru = await _context.Announcements.FindAsync(id);
+        return duyuru is null
+            ? NotFound()
+            : View("AnnouncementForm", new AnnouncementForm { Title = duyuru.Title, Content = duyuru.Content });
     }
 
     [HttpPost("announcements/{id:int}/edit"), ValidateAntiForgeryToken]
     public async Task<IActionResult> EditAnnouncement(int id, AnnouncementForm form)
     {
-        var item = await db.Announcements.FindAsync(id);
-        if (item is null) return NotFound();
-        if (!ModelState.IsValid) return View("AnnouncementForm", form);
-        item.Title = form.Title.Trim(); item.Content = form.Content.Trim();
-        await db.SaveChangesAsync();
+        var duyuru = await _context.Announcements.FindAsync(id);
+        if (duyuru is null)
+        {
+            return NotFound();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View("AnnouncementForm", form);
+        }
+
+        duyuru.Title = form.Title.Trim();
+        duyuru.Content = form.Content.Trim();
+        await _context.SaveChangesAsync();
         TempData["Message"] = "Duyuru güncellendi.";
         return RedirectToAction(nameof(Announcements));
     }
@@ -114,18 +194,25 @@ public class ContentAdminController(ApplicationDbContext db, UserManager<Applica
     [HttpPost("announcements/{id:int}/delete"), ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteAnnouncement(int id)
     {
-        var item = await db.Announcements.FindAsync(id);
-        if (item is null) return NotFound();
-        db.Announcements.Remove(item);
-        await db.SaveChangesAsync();
+        var duyuru = await _context.Announcements.FindAsync(id);
+        if (duyuru is null)
+        {
+            return NotFound();
+        }
+
+        _context.Announcements.Remove(duyuru);
+        await _context.SaveChangesAsync();
         TempData["Message"] = "Duyuru silindi.";
         return RedirectToAction(nameof(Announcements));
     }
 
-    private static void Apply(Event item, EventEditForm form)
+    private static void ApplyEventForm(Event etkinlik, EventEditForm form)
     {
-        item.Title = form.Title.Trim(); item.Description = form.Description.Trim();
-        item.StartsAt = DateTime.SpecifyKind(form.StartsAtLocal!.Value, DateTimeKind.Unspecified).ToUniversalTime();
-        item.Location = form.Location.Trim(); item.Capacity = form.Capacity; item.PosterUrl = form.PosterUrl;
+        etkinlik.Title = form.Title.Trim();
+        etkinlik.Description = form.Description.Trim();
+        etkinlik.StartsAt = DateTime.SpecifyKind(form.StartsAtLocal!.Value, DateTimeKind.Unspecified).ToUniversalTime();
+        etkinlik.Location = form.Location.Trim();
+        etkinlik.Capacity = form.Capacity;
+        etkinlik.PosterUrl = string.IsNullOrWhiteSpace(form.PosterUrl) ? null : form.PosterUrl.Trim();
     }
 }
