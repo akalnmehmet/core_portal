@@ -1,0 +1,48 @@
+@model IReadOnlyList<AdminUserRow>
+@{ ViewData["Title"] = "Kullanıcılar"; }
+
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+    <div>
+        <div class="racing-badge mb-2">
+            <span class="racing-badge-dot"></span>
+            <span>USER DIRECTORY // IDENTITY</span>
+        </div>
+        <h1 class="display-5 fw-bold mb-1">Kullanıcılar</h1>
+        <p class="text-muted mb-0">Kayıtlı kullanıcıların ad, e-posta, bölüm ve e-posta onay durumları.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary">Yönetim paneli</a>
+    </div>
+</div>
+
+<div class="card p-0 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Ad soyad</th>
+                    <th>E-posta</th>
+                    <th>Bölüm</th>
+                    <th>E-posta onaylı</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var kullanici in Model) {
+                <tr>
+                    <td><strong class="text-white">@kullanici.FullName</strong></td>
+                    <td class="font-monospace text-muted">@kullanici.Email</td>
+                    <td>@kullanici.Department</td>
+                    <td>
+                        <span class="badge @(kullanici.EmailConfirmed ? "bg-primary" : "text-bg-secondary")">
+                            @(kullanici.EmailConfirmed ? "Evet" : "Hayır")
+                        </span>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.Count == 0) {
+        <div class="p-4 text-center text-muted">Kayıtlı kullanıcı bulunamadı.</div>
+    }
+</div>

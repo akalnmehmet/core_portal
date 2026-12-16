@@ -1,6 +1,7 @@
 using CorePortal.Web.Data;
 using CorePortal.Web.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -9,13 +10,28 @@ namespace CorePortal.Web.Controllers;
 
 [Authorize(Roles = "Admin")]
 [Route("admin")]
-public class AdminController(ApplicationDbContext db) : Controller
+public class AdminController(ApplicationDbContext db, UserManager<ApplicationUser> userManager) : Controller
 {
     [HttpGet("")]
     public async Task<IActionResult> Index() => View(new AdminDashboard(
         await db.Teams.CountAsync(), await db.Projects.CountAsync(),
         await db.EventRegistrations.CountAsync(x => x.Status == ApplicationStatus.Pending),
         await db.TeamApplications.CountAsync(x => x.Status == ApplicationStatus.Pending)));
+
+    [HttpGet("users")]
+    public async Task<IActionResult> Users()
+    {
+        var kullanicilar = await userManager.Users
+            .AsNoTracking()
+            .OrderBy(k => k.Email)
+            .Select(k => new AdminUserRow(
+                string.IsNullOrWhiteSpace(k.FullName) ? "-" : k.FullName,
+                k.Email ?? k.UserName ?? "-",
+                string.IsNullOrWhiteSpace(k.Department) ? "-" : k.Department,
+                k.EmailConfirmed))
+            .ToListAsync();
+        return View(kullanicilar);
+    }
 
     [HttpGet("teams")]
     public async Task<IActionResult> Teams() => View(await db.Teams.AsNoTracking().OrderBy(x => x.Name).ToListAsync());

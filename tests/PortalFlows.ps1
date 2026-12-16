@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$BaseUrl = 'http://localhost:5201',
     [Parameter(Mandatory)] [string]$AdminEmail,
     [Parameter(Mandatory)] [string]$AdminPassword
@@ -44,7 +44,13 @@ $other = Register-Member 'two'
 
 # New routes must render, including their forms, without requiring a populated database.
 foreach ($path in @('/', '/Home/About', '/Announcements', '/Teams', '/Projects', '/Events')) { $null = Read-Page $path $member }
-foreach ($path in @('/admin/events', '/admin/events/create', '/admin/announcements', '/admin/announcements/create', '/admin/applications')) { $null = Read-Page $path $admin }
+foreach ($path in @('/admin/events', '/admin/events/create', '/admin/announcements', '/admin/announcements/create', '/admin/applications', '/admin/users')) { $null = Read-Page $path $admin }
+$usersPage = Read-Page '/admin/users' $admin
+$decodedUsers = [System.Net.WebUtility]::HtmlDecode($usersPage.Content)
+Assert ($decodedUsers.Contains($AdminEmail) -and $decodedUsers.Contains("flow-one-$suffix@example.test")) 'Admin users list did not display registered users'
+Assert ($decodedUsers.Contains("Flow one $suffix") -and $decodedUsers.Contains('Engineering')) 'Admin users list did not display user name or department'
+Assert ($decodedUsers.Contains('Evet') -and $decodedUsers.Contains('Hayır')) 'Admin users list did not display email confirmation state'
+Assert (!$decodedUsers.Contains('AQAAAA') -and !$decodedUsers.Contains('PasswordHash') -and !$decodedUsers.Contains('SecurityStamp')) 'Admin users list exposed password hash or security stamp'
 
 # Content CRUD, validation and HTML encoding.
 $title = "Flow Announcement $suffix"
@@ -176,7 +182,7 @@ $apiBlocked = Invoke-WebRequest "$BaseUrl/api/events/$eventId" -WebSession $admi
 Assert ($apiBlocked.StatusCode -eq 409) 'API capacity reduction bypassed active applications'
 
 # Role, antiforgery and enum boundaries.
-foreach ($path in @('/admin/events', '/admin/announcements', '/admin/applications')) {
+foreach ($path in @('/admin/events', '/admin/announcements', '/admin/applications', '/admin/users')) {
     $forbidden = Invoke-WebRequest "$BaseUrl$path" -WebSession $member -SkipHttpErrorCheck
     Assert ($forbidden.StatusCode -eq 403) "Member entered $path"
 }

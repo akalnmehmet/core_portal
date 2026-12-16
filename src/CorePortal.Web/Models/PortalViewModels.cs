@@ -70,6 +70,7 @@ public record ApplicationsViewModel(IReadOnlyList<EventRegistration> Events,
 
 public record EventDetailsViewModel(Event Event, int Occupied, ApplicationStatus? Status);
 public record TeamDetailsViewModel(Team Team, ApplicationStatus? Status);
+public record AdminUserRow(string FullName, string Email, string Department, bool EmailConfirmed);
 
 public static class PortalText
 {
