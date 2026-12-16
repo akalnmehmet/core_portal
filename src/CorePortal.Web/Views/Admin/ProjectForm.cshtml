@@ -18,17 +18,18 @@
             <h1 class="display-6 fw-bold mb-4">@ViewData["Title"]</h1>
 
             <form method="post">
-                <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+                <div asp-validation-summary="All" class="alert alert-danger p-2 small mb-3" role="alert"></div>
                 <div class="mb-3">
                     <label asp-for="Name" class="form-label"></label>
                     <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
                 </div>
                 <div class="mb-3">
                     <label asp-for="TeamId" class="form-label"></label>
                     <select asp-for="TeamId" asp-items="ViewBag.Teams" class="form-select">
                         <option value="">Takım seçin</option>
                     </select>
-                    <span asp-validation-for="Name" class="text-danger small"></span>
+                    <span asp-validation-for="TeamId" class="text-danger small"></span>
                 </div>
                 <div class="mb-3">
                     <label asp-for="Summary" class="form-label"></label>

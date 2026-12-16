@@ -22,6 +22,12 @@
         Bağlı Takım: <a asp-controller="Teams" asp-action="Details" asp-route-id="@Model.TeamId" class="text-info">@Model.Team.Name</a> · @Model.Status
     </p>
 
+    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl)) {
+        <div class="media-banner-detail rounded border border-secondary border-opacity-25 mb-4 overflow-hidden">
+            <img src="@Model.ImageUrl" alt="@Model.Name görseli" class="portal-media-img-detail" loading="lazy" data-portal-media />
+        </div>
+    }
+
     <div class="border-top border-secondary border-opacity-25 pt-4 mb-4">
         <h3 class="h6 text-uppercase text-muted letter-spacing-1 mb-2">Proje Özeti ve Teknik Kapsam</h3>
         <p class="preserve-lines text-light lead fs-6">@Model.Summary</p>

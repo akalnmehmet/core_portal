@@ -48,6 +48,11 @@
 @foreach (var project in Model) {
     <div class="col-md-6">
         <div class="card h-100">
+            @if (!string.IsNullOrWhiteSpace(project.ImageUrl)) {
+                <div class="media-banner border-bottom border-secondary border-opacity-25">
+                    <img src="@project.ImageUrl" alt="@project.Name görseli" class="portal-media-img" loading="lazy" data-portal-media />
+                </div>
+            }
             <div class="card-body d-flex flex-column p-4">
                 <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
                     <span class="racing-badge">

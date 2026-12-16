@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07090e"/>
+      <stop offset="100%" stop-color="#141b2d"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg)"/>
+  <circle cx="660" cy="110" r="140" fill="#0ea5e9" opacity="0.1"/>
+  <rect x="48" y="48" width="170" height="28" rx="6" fill="#0ea5e9" opacity="0.15" stroke="#38bdf8" stroke-opacity="0.4"/>
+  <text x="64" y="67" fill="#38bdf8" font-family="monospace" font-size="13" font-weight="bold">CORE // ROBOTICS R&amp;D</text>
+  <text x="48" y="155" fill="#ffffff" font-family="sans-serif" font-size="38" font-weight="bold">OTONOM SİSTEMLER</text>
+  <text x="48" y="195" fill="#94a3b8" font-family="sans-serif" font-size="18">Rota Planlama · Görsel Algılama · Kontrol Mimarisi</text>
+  <rect x="48" y="245" width="320" height="4" rx="2" fill="url(#accent)"/>
+  <g stroke="#38bdf8" stroke-opacity="0.35" fill="none" stroke-width="2">
+    <rect x="520" y="160" width="210" height="150" rx="12"/>
+    <circle cx="575" cy="235" r="28"/>
+    <circle cx="675" cy="235" r="28"/>
+    <line x1="603" y1="235" x2="647" y2="235"/>
+  </g>
+</svg>

@@ -18,25 +18,31 @@
             <h1 class="display-6 fw-bold mb-4">@ViewData["Title"]</h1>
 
             <form method="post">
-                <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+                <div asp-validation-summary="All" class="alert alert-danger p-2 small mb-3" role="alert"></div>
                 <div class="mb-3">
                     <label asp-for="Name" class="form-label"></label>
                     <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
                 </div>
                 <div class="mb-3">
                     <label asp-for="Field" class="form-label"></label>
                     <input asp-for="Field" class="form-control" />
+                    <span asp-validation-for="Field" class="text-danger small"></span>
                 </div>
                 <div class="mb-3">
                     <label asp-for="FoundedYear" class="form-label"></label>
                     <input asp-for="FoundedYear" class="form-control" />
+                    <span asp-validation-for="FoundedYear" class="text-danger small"></span>
                 </div>
                 <div class="mb-4">
                     <label asp-for="Description" class="form-label"></label>
                     <textarea asp-for="Description" class="form-control" rows="5"></textarea>
-                    <span asp-validation-for="Name" class="text-danger small"></span>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
                 </div>
-                <button class="btn btn-primary px-4">Kaydet</button>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-primary px-4">Kaydet</button>
+                    <a asp-action="Teams" class="btn btn-outline-secondary">Vazgeç</a>
+                </div>
             </form>
         </div>
     </div>

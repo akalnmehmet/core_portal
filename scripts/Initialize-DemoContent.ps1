@@ -32,7 +32,7 @@ foreach ($team in @(
     $teamIds += Demo-Id $page $team.Name '/admin/teams/(\d+)/edit'
 }
 foreach ($project in @(
-    @{ name = 'Kampüs Robotu'; summary = 'Kampüs içinde rota izleme ve engelden kaçınma üzerine örnek proje.'; status = 'Geliştiriliyor'; teamId = $teamIds[0] },
+    @{ name = 'Kampüs Robotu'; summary = 'Kampüs içinde rota izleme ve engelden kaçınma üzerine örnek proje.'; status = 'Geliştiriliyor'; teamId = $teamIds[0]; imageUrl = "$BaseUrl/images/project-robotics.svg" },
     @{ name = 'Görsel Algılama'; summary = 'Görüntülerden nesne tespiti ve takip akışını araştıran örnek proje.'; status = 'Planlandı'; teamId = $teamIds[0] },
     @{ name = 'Topluluk Bilgi Panosu'; summary = 'Etkinlik ve duyuruları bir araya getiren örnek web uygulaması.'; status = 'Tamamlandı'; teamId = $teamIds[1] }
 )) {
@@ -40,7 +40,7 @@ foreach ($project in @(
 }
 $eventIds = @()
 foreach ($event in @(
-    @{ title = 'ASP.NET Core Uygulama Atölyesi'; description = "MVC, Identity ve EF Core kavramlarını uygulama üzerinden inceleyeceğiz.`nBu etkinlik gösterim verisidir; gerçek bir duyuru değildir."; startsAt = [DateTime]::UtcNow.AddDays(7).ToString('o'); location = 'Örnek Bilgisayar Laboratuvarı'; capacity = 30 },
+    @{ title = 'ASP.NET Core Uygulama Atölyesi'; description = "MVC, Identity ve EF Core kavramlarını uygulama üzerinden inceleyeceğiz.`nBu etkinlik gösterim verisidir; gerçek bir duyuru değildir."; startsAt = [DateTime]::UtcNow.AddDays(7).ToString('o'); location = 'Örnek Bilgisayar Laboratuvarı'; capacity = 30; posterUrl = "$BaseUrl/images/event-workshop.svg" },
     @{ title = 'Robotik Proje Buluşması'; description = 'Takımların çalışmalarını paylaştığı örnek etkinlik. Gösterim verisidir.'; startsAt = [DateTime]::UtcNow.AddDays(14).ToString('o'); location = 'Örnek Toplantı Salonu'; capacity = 20 },
     @{ title = 'Geçmiş Dönem Tanışma Etkinliği'; description = 'Geçmiş etkinlik filtresini denemek için hazırlanmış örnek kayıt.'; startsAt = [DateTime]::UtcNow.AddDays(-7).ToString('o'); location = 'Örnek Kampüs Alanı'; capacity = 50 }
 )) {

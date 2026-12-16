@@ -1,0 +1,76 @@
+{
+  "aciklama": "CORE (Community of Research & Events) gerçek topluluk içeriklerini örnek demo verilerinden ayrı tutmak için hazırlanmış şablondur. Import-CoreContent.ps1 betiğine -ConfirmRealContent parametresi verilerek canlı/kalıcı ortama yüklenebilir.",
+  "teams": [
+    {
+      "name": "CORE Otonom Sistemler Takımı",
+      "field": "Otonom Sistemler ve Robotik",
+      "foundedYear": 2024,
+      "description": "Görüntü işleme, sensör füzyonu ve hareket planlama algoritmaları üzerinde çalışan; otonom kara aracı yarışmalarına hazırlanan mühendislik takımı."
+    },
+    {
+      "name": "CORE İHA ve Aviyonik Takımı",
+      "field": "Havacılık ve İnsansız Hava Araçları",
+      "foundedYear": 2024,
+      "description": "Sabit ve döner kanat insansız hava araçları için aerodinamik tasarım, uçuş kontrol kartı entegrasyonu ve otonom görev yazılımları geliştiren Ar-Ge takımı."
+    },
+    {
+      "name": "CORE Model Uydu Takımı",
+      "field": "Uzay ve Uydu Teknolojileri",
+      "foundedYear": 2025,
+      "description": "CanSat/Model Uydu yarışmaları kapsamında telemetri haberleşmesi, ayrılma mekanizması ve yer istasyonu arayüzü geliştiren teknoloji takımı."
+    },
+    {
+      "name": "CORE Yazılım ve Yapay Zeka Takımı",
+      "field": "Yazılım Mühendisliği",
+      "foundedYear": 2024,
+      "description": "Topluluğun dijital altyapısını, web servislerini ve açık kaynak mühendislik araçlarını geliştiren yazılım geliştirme takımı."
+    }
+  ],
+  "projects": [
+    {
+      "name": "CORE Portal Platformu",
+      "teamName": "CORE Yazılım ve Yapay Zeka Takımı",
+      "status": "Geliştiriliyor",
+      "summary": "ASP.NET Core MVC, EF Core ve PostgreSQL tabanlı; topluluk etkinliklerini, Ar-Ge takımlarını ve üye başvurularını tek merkezde buluşturan web platformu.",
+      "gitHubUrl": "https://github.com/akalnmehmet/core_portal"
+    },
+    {
+      "name": "Otonom Kampüs Aracı Algılama Modülü",
+      "teamName": "CORE Otonom Sistemler Takımı",
+      "status": "Geliştiriliyor",
+      "summary": "Kamera ve mesafe sensörü verileriyle şerit takibi, engelden kaçınma ve hedef nokta navigasyonu sağlayan gerçek zamanlı algılama yazılımı."
+    },
+    {
+      "name": "Telemetri Yer İstasyonu Arayüzü",
+      "teamName": "CORE Model Uydu Takımı",
+      "status": "Planlandı",
+      "summary": "Görev yükünden gelen basınç, irtifa, sıcaklık ve konum paketlerini canlı grafiklerle izleyen ve kayıt altına alan yer istasyonu uygulaması."
+    }
+  ],
+  "events": [
+    {
+      "title": "CORE Güz Dönemi Tanışma ve Takım Sunumları",
+      "description": "Topluluk vizyonunun, Ar-Ge takımlarının yürüttüğü projelerin ve yeni dönem üye başvuru takviminin paylaşıldığı genel tanışma buluşması.",
+      "startsAtUtc": "2026-12-24T14:00:00Z",
+      "location": "Mühendislik Fakültesi Konferans Salonu",
+      "capacity": 120
+    },
+    {
+      "title": "ASP.NET Core MVC ve PostgreSQL Uygulama Atölyesi",
+      "description": "Katmanlı web mimarisi, Entity Framework Core migration yönetimi, kullanıcı yetkilendirmesi ve REST API geliştirme adımlarının uygulamalı incelendiği teknik atölye.",
+      "startsAtUtc": "2026-12-28T15:00:00Z",
+      "location": "Bilgisayar Mühendisliği Uygulama Laboratuvarı",
+      "capacity": 40
+    }
+  ],
+  "announcements": [
+    {
+      "title": "CORE 2026–2027 Ar-Ge Takımı Başvuruları Başladı",
+      "content": "Otonom Sistemler, İHA, Model Uydu ve Yazılım takımlarımız için yeni dönem aday başvuruları açılmıştır. Takımlar sayfasından çalışma alanlarını inceleyerek çevrimiçi başvurunuzu iletebilirsiniz."
+    },
+    {
+      "title": "CORE Portal Dijital Yönetim Platformu Yayında",
+      "content": "Topluluk duyuruları, teknik atölye kontenjanları ve takım başvuruları artık CORE Portal üzerinden takip edilmektedir. Kayıt olduktan sonra başvurularınızın onay durumunu Profilim ekranından izleyebilirsiniz."
+    }
+  ]
+}
