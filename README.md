@@ -12,10 +12,11 @@ ASP.NET Core MVC tabanlı topluluk, etkinlik ve Ar-Ge proje yönetimi uygulamas�
 
 - Ana sayfada topluluk özeti, son duyurular ve yaklaşan etkinlikler; Hakkımızda sayfası.
 - Takım, proje, etkinlik ve duyurular için liste/detay sayfaları ve arama. Takımlarda alan, projelerde takım/durum, etkinliklerde geçmiş/yaklaşan filtresi.
-- Kayıt, giriş, çıkış; `Admin` ve `Member` rolleri.
+- Proje kartları ve detaylarında proje görseli (`ImageUrl`), etkinlik liste ve detaylarında afiş (`PosterUrl`) gösterimi; eksik veya yüklenemeyen görsellerde sayfa düzenini bozmayan otomatik gizleme koruması.
+- Dersin 5. hafta `Areas/Identity` yaklaşımına uygun Türkçe `Login`, `Register`, `Logout` ve `AccessDenied` Razor Pages ekranları; `Admin` ve `Member` rolleri; eski `/account/...` adreslerinden uyumluluk yönlendirmesi.
 - Takım ve etkinlik başvuruları; kullanıcıya ait başvuru durumlarını gösteren, ad/bölüm bilgilerinin düzenlenebildiği `/profile` ekranı.
 - Takım/etkinlik detaylarında kişisel başvuru durumu; mevcut başvuru varsa tekrar başvuru çağrısı yerine profil bağlantısı. Ziyaretçiler girişten sonra uygun detay veya form sayfasına döner.
-- Admin panelinde takım, proje, etkinlik ve duyuru CRUD; takım/etkinlik başvurularını onaylama, reddetme veya beklemeye alma.
+- Admin panelinde (`/admin`) takım, proje, etkinlik ve duyuru CRUD; takım/etkinlik başvurularını onaylama, reddetme veya beklemeye alma; `UserManager.Users` üzerinden parola özeti ve güvenlik alanlarını göstermeyen `/admin/users` kullanıcı listesi.
 - Events ve Projects için JSON CRUD API; Development ortamında Swagger UI.
 - Ayarlanabilir GitHub REST API bağlantısı ile herkese açık depoların listelenmesi.
 
@@ -23,7 +24,7 @@ ASP.NET Core MVC tabanlı topluluk, etkinlik ve Ar-Ge proje yönetimi uygulamas�
 
 - .NET 10 SDK ve çalışan PostgreSQL (yerel doğrulamada PostgreSQL 18 kullanıldı).
 - İlk paket indirme için NuGet erişimi.
-- Test betikleri için PowerShell 7.
+- Test ve yerel gösterim betikleri Windows PowerShell 5.1 ve PowerShell 7 ile uyumludur.
 
 ## Veritabanı ve yapılandırma
 
@@ -45,7 +46,7 @@ dotnet build src/CorePortal.Web/CorePortal.Web.csproj
 dotnet run --project src/CorePortal.Web/CorePortal.Web.csproj --launch-profile http
 ```
 
-Yerel `http` profili `http://localhost:5201` adresini kullanır. Terminaldeki dinleme adresini esas alın. `/account/login` üzerinden başlangıç Admin hesabıyla giriş yapıp `/admin` ekranını açın. Normal kayıtlar `Member` olur. Yeni veritabanı başlangıçta boş iş tabloları içerir; içerikleri Admin panelinden ekleyin.
+Yerel `http` profili `http://localhost:5201` adresini kullanır. Terminaldeki dinleme adresini esas alın. `/Identity/Account/Login` üzerinden başlangıç Admin hesabıyla giriş yapıp `/admin` ekranını açın (eski `/account/login` bağlantıları da otomatik yönlendirilir). Normal kayıtlar `Member` olur. Yeni veritabanı başlangıçta boş iş tabloları içerir; içerikleri Admin panelinden ekleyebilir veya doğrulanmış gerçek topluluk içerikleri için `scripts/core-real-content.template.json` şablonunu düzenleyip `scripts/Import-CoreContent.ps1 -ConfirmRealContent` betiğini kullanabilirsiniz.
 
 Uygulama açılırken `DbSeed`, bekleyen EF migration'larını uygular ve rolleri yoksa oluşturur. Dolayısıyla veritabanı erişimi ve migration uygulama yetkisi açılışta gereklidir. BootstrapAdmin ayarları yoksa yönetici oluşturulmaz. Verilen e-posta sıradan bir kullanıcı hesabına aitse o hesap otomatik yükseltilmez; başka başlangıç e-postası seçin. Mevcut Admin'in parolası her açılışta yeniden atanmaz.
 
@@ -60,13 +61,11 @@ dotnet tool run dotnet-ef migrations add ChangeName --project src/CorePortal.Web
 
 Bu geliştirme mevcut tablolardan yararlanır; yeni migration gerektirmez. Üretimde migration yetkilerini ve dağıtım sırasını ayrıca planlayın. HTTPS kullanın ve gerçek sırları ortam/secret yönetimiyle sağlayın.
 
-## Türkçe doğrulama ve Identity hataları
+## Ders yaklaşımına uyum — Kod düzeni, Identity ve Türkçe doğrulama
 
-Form alanları `[Display(Name = "...")]` ile adlandırılır. `Required`, `StringLength`, `Range`, `EmailAddress`, `Url`, `MinLength` ve `Compare` mesajları model üzerinde Türkçe tanımlıdır. Razor formları etiketleri bu metadatadan alır ve alan hatalarını `asp-validation-for` ile gösterir; `_ValidationScriptsPartial` tarayıcı doğrulamasını etkinleştirir. Sunucuda `ModelState.IsValid` kontrolü devam eder. Sayı ve tarih dönüşümü hataları MVC'nin `ModelBindingMessageProvider` ayarlarıyla Türkçeleştirilir.
-
-Hocanın 5. hafta örneğindeki kalıpla `Data/TurkceIdentityHatalari.cs`, `IdentityErrorDescriber` sınıfından türer. `Program.cs` içinde `.AddErrorDescriber<TurkceIdentityHatalari>()` ile kaydedilir. Hata kodları korunur; kullanıcıya gösterilen `Description` metinleri Türkçedir. Mevcut parola politikası en az 8 karakter, rakam, küçük harf, büyük harf ve özel karakterdir. Form uzunluk kuralı ve kayıt ekranındaki açıklama bununla tutarlıdır.
-
-`tests/TurkishValidation.ps1` istemci doğrulama özniteliklerini, gerçek hatalı form gönderimlerini, Identity parola/tekrar kayıt hatalarını, model bağlama hatalarını ve API alan mesajlarını denetler. `Invoke-LocalAcceptance.ps1` bu testi de otomatik çalıştırır. Değişiklikler kullanıcıya gösterilen metadata ve mesajlarla ilgilidir; yeni migration gerektirmez.
+- **Ayrı model dosyaları ve standart DI:** `Models` klasöründe her entity (`Team.cs`, `Project.cs`, `Event.cs`, `EventRegistration.cs`, `TeamApplication.cs`, `Announcement.cs`, `ApplicationUser.cs`), her form modeli (`TeamForm.cs`, `ProjectForm.cs`, `EventForm.cs`, `EventEditForm.cs`, `AnnouncementForm.cs`, `TeamApplicationForm.cs`, `ProfileForm.cs`) ve her ViewModel (`HomeViewModel.cs`, `ProfileViewModel.cs`, `ApplicationsViewModel.cs`, `EventDetailsViewModel.cs`, `TeamDetailsViewModel.cs`, `AdminDashboardViewModel.cs`, `AdminUserRow.cs`) kendi dosyasındadır. Tüm controller'lar ve servisler ders örneklerindeki gibi açık constructor ve `private readonly` alanlarla (`_context`, `_userManager`, `_signInManager`) bağımlılık alır.
+- **Areas/Identity ve kullanıcı listesi:** 5. hafta slaytlarındaki gibi `Areas/Identity/Pages/Account` altında `Login`, `Register`, `Logout` ve `AccessDenied` Razor Pages bulunur; `Program.cs` içinde `AddRazorPages()` ve `MapRazorPages()` ile eşlenir ve ortak `_Layout.cshtml` koyu temasını kullanır. `AdminController.Users` (`/admin/users`), `_userManager.Users` üzerinden ad soyad, e-posta, bölüm ve e-posta onay durumunu listeler.
+- **Türkçe doğrulama ve IdentityErrorDescriber:** Form alanları `[Display(Name = "...")]` ile adlandırılır. `Required`, `StringLength`, `Range`, `EmailAddress`, `Url`, `MinLength` ve `Compare` mesajları model üzerinde Türkçe tanımlıdır. Razor formları etiketleri bu metadatadan alır ve alan hatalarını `asp-validation-for` ile gösterir; `_ValidationScriptsPartial` tarayıcı doğrulamasını etkinleştirir. Sunucuda `ModelState.IsValid` kontrolü devam eder. Sayı ve tarih dönüşümü hataları `ModelBindingMessageProvider` ile, `UserManager` hataları ise `Data/TurkceIdentityHatalari.cs` (`IdentityErrorDescriber`) ile Türkçeleştirilir.
 
 ## GitHub bağlantısı
 
@@ -103,27 +102,24 @@ Uygulamayı ayrı bir **deneme veritabanıyla** çalıştırın; betikler veri o
 ```powershell
 ./tests/Smoke.ps1 -BaseUrl 'http://localhost:5201' -AdminEmail 'admin@example.test' -AdminPassword $env:BootstrapAdmin__Password
 ./tests/PortalFlows.ps1 -BaseUrl 'http://localhost:5201' -AdminEmail 'admin@example.test' -AdminPassword $env:BootstrapAdmin__Password
+./tests/TurkishValidation.ps1 -BaseUrl 'http://localhost:5201' -AdminEmail 'admin@example.test' -AdminPassword $env:BootstrapAdmin__Password
 ```
-
-İlk betik mevcut kimlik, takım/proje, başvuru ve API akışlarını; ikinci betik yeni içerik yönetimi, profil sahipliği, kararlar, kontenjan, filtreler, geçersiz istekler ve yetki korumalarını sınar. Testler yoğun yük veya tüm güvenlik durumlarının kapsamlı değerlendirmesi değildir. Mobil kontrol için tarayıcıda 375/390 piksel genişlikte menü, filtreler, profil ve yönetim tablolarını inceleyin.
 
 ### Otomatik geçici test ortamı
 
-Windows ve PowerShell 7'de, .NET SDK ve PostgreSQL araçları PATH'teyse aşağıdaki komut tüm yerel kabul akışını çalıştırır. Öncesinde projedeki paketleri `dotnet restore` ile indirmiş olun:
+Windows'ta .NET SDK ve PostgreSQL kuruluysa aşağıdaki komut tüm yerel kabul akışını çalıştırır:
 
 ```powershell
 ./tests/Invoke-LocalAcceptance.ps1
-# Araçlar PATH'te değilse çalıştırılabilir dosya/klasör yollarını belirtin:
+# Araçlar standart konumda değilse yollarını belirtin:
 ./tests/Invoke-LocalAcceptance.ps1 -DotnetPath 'C:\path\to\dotnet.exe' -PostgresBin 'C:\Program Files\PostgreSQL\18\bin'
 ```
 
-Bu yardımcı projeyi derler, `.localtest/acceptance-...` altında ayrı PostgreSQL kümesi oluşturur, yalnızca 127.0.0.1 üzerinde kullanılabilir portlarla uygulamayı açar, rastgele parolalı geçici Admin oluşturur ve iki betiği çalıştırır. Bitince uygulamayı ve test kümesini kapatır; yalnızca kendisinin oluşturduğu test klasörünü siler. Mevcut veritabanına bağlanmaz. Süreç için değiştirdiği ortam ayarlarını geri yükler. Hata incelemesi için `-KeepArtifacts` verilirse süreçler durdurulur ama loglar ve test kümesi dosyaları korunur. Çalışan gerçek uygulamanız aynı derleme çıktısını kullanıyorsa önce onu durdurun.
-
-PortalFlows; detay sayfalarında Pending/Approved/Rejected durumlarını, başvuru durumunun başka kullanıcıya gösterilmemesini, giriş dönüşünü ve karar sonrası yönetici filtresinin korunmasını da doğrular. Aynı etkinlikteki son yer için iki paralel istek göndererek tek aktif kayıt oluştuğunu kontrol eder.
+Bu yardımcı projeyi derler, ayrı geçici PostgreSQL kümesi oluşturur, yalnızca `127.0.0.1` üzerinde kullanılabilir portlarla uygulamayı açar, rastgele parolalı geçici Admin oluşturur ve üç betiği (`Smoke.ps1`, `PortalFlows.ps1`, `TurkishValidation.ps1`) çalıştırır. Bitince uygulamayı ve test kümesini kapatır; yalnızca kendisinin oluşturduğu test klasörünü siler ve mevcut veritabanına bağlanmaz.
 
 ## Örnek verilerle yerel gösterim
 
-Windows ve PowerShell 7 üzerinde PostgreSQL araçları kuruluysa:
+Windows üzerinde PostgreSQL kuruluysa:
 
 ```powershell
 ./scripts/Start-LocalDemo.ps1
@@ -131,23 +127,15 @@ Windows ve PowerShell 7 üzerinde PostgreSQL araçları kuruluysa:
 # ./scripts/Start-LocalDemo.ps1 -DotnetPath 'C:\path\to\dotnet.exe' -PostgresBin 'C:\Program Files\PostgreSQL\18\bin'
 ```
 
-Komut uygulamayı ayrı bir yayın klasörüne hazırlar ve bağımsız PostgreSQL kümesiyle yalnızca `127.0.0.1` üzerinde açar. .NET SDK PATH'te değilse daha önce bu proje için kurulan `%LOCALAPPDATA%/core-portal-dotnet/dotnet.exe` konumunu da kontrol eder. PostgreSQL araçları PATH'te değilse `-PostgresBin` belirtin. Önceki paketler için `dotnet restore` gerekir. Çalışan demonun yayın çıktısı ayrıdır; normal kaynak kodunu derlerken demo dosyaları kilitlemez.
-
-Adres ve rastgele üretilen Admin/öğrenci giriş bilgileri `.localdemo/current.json` içindedir. Bu klasör Git tarafından dışlanır. Sayfada örnek verilerle çalışıldığını belirten bir etiket gösterilir. Etiket yalnızca Development ortamında `Demo__Enabled=true` olduğunda açılır; standart kurulumda kapalıdır. Örnek kayıtlar gerçek topluluk duyurusu veya etkinliği değildir.
-
-Demoda 2 takım, 3 proje, 2 yaklaşan/1 geçmiş etkinlik ve 2 duyuru bulunur. Öğrenci hesabının bir takım başvurusu onaylı, bir etkinlik başvurusu beklemededir. Başlatıcı mevcut veritabanınıza bağlanmaz; ayarladığı süreç ortam değişkenlerini dönüşte geri yükler. İkinci kez başlatma, önceki demo kapatılana kadar engellenir.
+Komut uygulamayı ayrı bir yayın klasörüne hazırlar ve bağımsız PostgreSQL kümesiyle yalnızca `127.0.0.1` üzerinde açar. Adres ve rastgele üretilen Admin/öğrenci giriş bilgileri `.localdemo/current.json` içindedir. Sayfada örnek verilerle çalışıldığını belirten bir etiket gösterilir. Demoda 2 takım, 3 proje (örnek SVG görselli), 2 yaklaşan/1 geçmiş etkinlik (örnek SVG afişli) ve 2 duyuru bulunur. Öğrenci hesabının bir takım başvurusu onaylı, bir etkinlik başvurusu beklemededir.
 
 ```powershell
 ./tests/Test-LocalDemo.ps1 # Açık demonun içerik ve hesaplarını doğrular
 ./scripts/Stop-LocalDemo.ps1 # Demo süreçlerini kapatır ve örnek verileri temizler
-# Log/veritabanı dosyalarını inceleme amacıyla korumak için:
-# ./scripts/Stop-LocalDemo.ps1 -KeepFiles
 ```
 
-Kapatma komutu normalde demo üzerinde yaptığınız değişiklikleri de siler; tekrar başlatmak yeni örnek ortam oluşturur. `-KeepFiles` bir yeniden başlatma mekanizması değildir; durdurulmuş dosyaları inceleme için saklar. Kısa bir sunum yolu için `docs/Gosterim_Akisi.md` belgesine bakın.
+Kısa bir sunum yolu için `docs/Gosterim_Akisi.md` belgesine bakın.
 
 ## Kaynak haritası
 
-`Program.cs`: servisler, kimlik, yönlendirme. `Models`: entity, form ve ViewModel sınıfları. `Data`: DbContext, migration, seed ve çakışma tanıma. `Controllers`: MVC/API istekleri. `Views`: Razor HTML şablonları. `Services`: GitHub istemcisi. `wwwroot`: CSS/JavaScript. `docs`: faz belgeleri ve başlangıç öğrenme rehberi.
-
-Önceki faz belgeleri ve öğrenme rehberi, hazırlanma tarihindeki başlangıç sürümünü anlatır. Yeni ekranlar için bu README ve `docs/Portal_Tamamlama_Notlari.md` güncel kaynaktır. Dersin Drive, video, public depo ve her öğrencinin kendi hesabından katkı şartları ayrıca takip edilmelidir.
+`Program.cs`: servisler, kimlik, yönlendirme ve Razor Pages eşlemesi. `Areas/Identity/Pages/Account`: giriş, kayıt, çıkış ve erişim engeli sayfaları. `Models`: ayrı dosyalarda entity, form ve ViewModel sınıfları. `Data`: DbContext, migration, seed, Türkçe Identity hataları ve çakışma tanıma. `Controllers`: MVC ve REST API denetleyicileri. `Views`: Razor HTML şablonları. `Services`: GitHub istemcisi. `wwwroot`: CSS, JavaScript ve örnek SVG görselleri. `docs`: teknik faz belgeleri, öğrenme rehberi ve gösterim notları.

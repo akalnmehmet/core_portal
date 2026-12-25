@@ -2,72 +2,65 @@
 
 ## MVC Modülleri Başvurular ve Yönetim Paneli
 
-**Kapsam:** Plan belgesinin 3–6. haftasında Mehmet Akalın'a verilen takım ve proje görüntüleme, etkinlik başvurusu, Admin panel altyapısı, takım/proje CRUD ve takım başvurusu işleri. Bu doküman 3 Kasım 2026 tarihindeki kod durumunu açıklar.
+**Kapsam:** Plan belgesinin 3–6. ve 8. haftalarında yer alan kurumsal vitrin, duyurular, takım/proje/etkinlik filtreleme ve detay sayfaları, görsel/afiş gösterimi, etkinlik ve takım başvuruları, kullanıcı profili (`/profile`) ve Admin panelindeki tüm CRUD, başvuru onay/ret ve kullanıcı listesi ekranları. Bu doküman **16 Aralık 2026** tarihindeki güncel son kod sürümünü açıklar.
 
 ## 1. Fazın çıktısı
 
-Herkese açık takım, proje ve etkinlik sayfaları; oturum açmış kullanıcıya özel başvuru işlemleri; Admin rolüne özel takım ve proje yönetim ekranları eklendi. Sayfalar Razor View ile sunulur ve ortak gezinme şablonu Bootstrap kullanır.
+Ziyaretçilere açık ana sayfa, hakkımızda, duyuru, takım, proje ve etkinlik modülleri; oturum açmış üyelere özel profil ve başvuru akışları; `Admin` rolüne özel içerik yönetimi, başvuru karar merkezi ve kullanıcı dizini tamamlandı. Tüm MVC denetleyicileri ders örneklerindeki gibi açık constructor injection (`private readonly ApplicationDbContext _context;`) kullanır; entity, form ve ViewModel sınıfları `Models/` altında ayrı dosyalarda tutulur.
 
-```mermaid
-flowchart TD
-    V[Ziyaretçi] --> L[Takım proje etkinlik listeleri]
-    L --> D[Detay sayfası]
-    D -->|Oturum gerekli| A[Başvuru formu veya kayıt]
-    A --> C[Sunucu doğrulaması]
-    C --> DB[(PostgreSQL)]
-    AD[Admin] --> P[Yönetim paneli]
-    P --> CRUD[Takım ve proje CRUD]
-    CRUD --> DB
-```
+Mimari akış: Ziyaretçi/Üye → Arama ve Liste/Detay View'ları → Form Modeli ve Türkçe Doğrulama → Controller (`ModelState.IsValid` + İş Kuralları) → PostgreSQL; Admin → `/admin` Paneli → İçerik CRUD, Başvuru Kararları ve Kullanıcı Listesi.
 
-## 2. Okuma sayfaları
+## 2. Herkese açık okuma, arama ve görsel sayfaları
 
-| Modül | Yollar | Veri erişimi ve görünüm |
+| Modül | Yollar | Denetleyici, ViewModel ve Özellikler |
 | --- | --- | --- |
-| Takımlar | `/Teams`, `/Teams/Details/{id}` | Ad sırasıyla liste; detayda bağlı projeler. `TeamsController` ve `Views/Teams` |
-| Projeler | `/Projects`, `/Projects/Details/{id}` | Takımıyla birlikte liste ve detay. `ProjectsController` ve `Views/Projects` |
-| Etkinlikler | `/Events`, `/Events/Details/{id}` | Tarihe göre liste; detayda konum, açıklama ve doluluk. `EventsController` ve `Views/Events` |
+| Ana Sayfa ve Hakkımızda | `/`, `/Home/About` | `HomeController`, `HomeViewModel.cs`; dinamik takım/proje/yaklaşan etkinlik sayaçları, son 3 duyuru ve yaklaşan 3 etkinlik |
+| Duyurular | `/Announcements`, `/Announcements/Details/{id}` | `AnnouncementsController`; başlık ve içerikte `ILike` araması, HTML kodlamalı düz metin gösterimi |
+| Takımlar | `/Teams`, `/Teams/Details/{id}` | `TeamsController`, `TeamDetailsViewModel.cs`; metin ve çalışma alanı (`field`) filtresi, detayda bağlı projeler ve kişisel başvuru durumu |
+| Projeler | `/Projects`, `/Projects/Details/{id}` | `ProjectsController`; metin, takım (`teamId`) ve durum (`status`) birleşik filtresi, `ImageUrl` görsel gösterimi ve açık kaynak GitHub depoları |
+| Etkinlikler | `/Events`, `/Events/Details/{id}` | `EventsController`, `EventDetailsViewModel.cs`; metin ve yaklaşan/geçmiş (`period`) filtresi, `PosterUrl` afiş gösterimi ve kontenjan çubuğu |
 
-Liste ve detay sorguları `AsNoTracking` kullanır. Bulunmayan detay kayıtlarında `404` döner. Proje listesi, yapılandırılmışsa GitHub'dan gelen depo listesini de ayrı bölümde gösterir; bu harici bölüm Faz 3'te ele alınır.
+Tüm okuma sorguları `AsNoTracking()` ile çalışır; bulunmayan kayıtlar `404 NotFound` döndürür. Proje görselleri ve etkinlik afişleri `data-portal-media` özniteliğiyle işaretlenmiştir; `wwwroot/js/site.js` yüklenemeyen veya bozuk bir görsel adresinde ilgili görsel kutusunu otomatik gizleyerek (`d-none`) sayfanın kullanımını korur.
 
-`Views/Shared/_Layout.cshtml` gezinme, oturum bağlantıları, yalnızca Admin'e gösterilen yönetim bağlantısı ve işlem mesajlarını içerir. `wwwroot/css/site.css` ile temel dar ekran düzeni ve yatay taşan tablolar için kaydırma eklendi. Gerçek cihazlarda kapsamlı görsel kontrol henüz yapılmadı.
+## 3. Kullanıcı profili ve takım başvurusu
 
-## 3. Takım başvurusu
+- **Profil ve başvuru takibi (`/profile`):** `ProfileController` (`[Authorize]`), oturumdaki kullanıcının yalnızca kendi `EventRegistration` ve `TeamApplication` kayıtlarını `ProfileViewModel.cs` ile yükler. `ProfileForm.cs` yalnızca `FullName` ve `Department` alanlarını kabul eder; istemciden sahte `Role` veya `UserId` gönderilse bile model bağlama bunu yok sayar.
+- **Takım başvurusu (`/Teams/Apply/{id}`):** Yalnızca giriş yapmış kullanıcılara açıktır. Kullanıcı daha önce başvurmuşsa `GET` isteği boş form açmak yerine durum mesajıyla detay sayfasına yönlendirir; detay sayfasında tekrar başvuru düğmesi yerine mevcut durum (`Beklemede`, `Onaylandı`, `Reddedildi`) ve profil bağlantısı gösterilir. Ziyaretçiler detay sayfasındaki giriş bağlantısıyla `/Identity/Account/Login?returnUrl=...` üzerinden giriş yaptıktan sonra doğrudan başvuru akışına döner.
 
-`GET /Teams/Apply/{id}` formu takımın varlığını doğrular. `POST /Teams/Apply/{id}` yalnızca giriş yapan kullanıcılar için açıktır ve antiforgery token ister. `TeamApplicationForm` alanları:
-
-| Alan | Doğrulama |
+| Form modeli ve alan | Türkçe etiket ve doğrulama kuralı |
 | --- | --- |
-| `Motivation` | Zorunlu, 20–2000 karakter |
-| `Skills` | Zorunlu, en fazla 1000 karakter |
+| `TeamApplicationForm.Motivation` | `Motivasyon` — Zorunlu, en az 20, en fazla 2000 karakter |
+| `TeamApplicationForm.Skills` | `Yetkinlikler` — Zorunlu, en fazla 1000 karakter |
 
-Controller, aynı kullanıcının aynı takıma daha önce başvurup başvurmadığını kontrol eder. Veritabanındaki `(TeamId, UserId)` benzersiz indeksi eşzamanlı tekrar gönderimlere karşı ikinci korumadır. Başvuru `Pending` durumuyla ve UTC başvuru tarihiyle kaydedilir. Başarılı işlem takım detayına yönlendirir ve kullanıcıya mesaj gösterir.
+## 4. Etkinlik başvurusu ve kontenjan bütünlüğü
 
-Mevcut kural, reddedilmiş bir başvurunun bile aynı kullanıcı ve takım için yeniden gönderilmesine izin vermez. Yönetici onay/red ekranları bu fazda uygulanmadı; bunlar plan belgesinde Mehmet Tarık Özcan'a atanmıştır.
+`POST /Events/Register/{id}` oturum ve antiforgery token zorunluluğu taşır. Eşzamanlı son kontenjan yarışlarını önlemek için PostgreSQL üzerinde `IsolationLevel.Serializable` transaction başlatır ve şu kuralları uygular:
 
-## 4. Etkinlik başvurusu ve kontenjan
+1. Etkinlik mevcut olmalı ve `StartsAt` zamanı geçmemiş olmalıdır.
+2. Kullanıcı aynı etkinliğe daha önce başvurmamış olmalıdır (`(EventId, UserId)` benzersiz indeksi ikinci korumadır).
+3. `Status != ApplicationStatus.Rejected` olan (bekleyen + onaylı) başvuruların sayısı `Capacity` değerinden küçük olmalıdır.
 
-`POST /Events/Register/{id}` oturum ve antiforgery doğrulaması ister. İşlem PostgreSQL üzerinde `Serializable` yalıtım düzeyinde transaction başlatır ve şu koşulları denetler:
+Ziyaretçilere etkinlik detayında `POST` formu gösterilmez; `/Identity/Account/Login` dönüş bağlantısı `GET /Events/Details/{id}` adresini hedeflediği için giriş sonrasında HTTP 405 hatası oluşmaz.
 
-1. Etkinlik mevcut olmalı ve `StartsAt` değeri geçmemiş olmalı.
-2. `Pending` veya `Approved` başvuruların sayısı `Capacity` değerinden küçük olmalı. `Rejected` başvurular doluluğa dahil edilmez.
-3. Kullanıcı daha önce aynı etkinliğe başvurmamış olmalı.
+## 5. Admin paneli, içerik CRUD, başvuru kararları ve kullanıcı listesi
 
-Başarılı kayıt `Pending` durumunda oluşturulur. `(EventId, UserId)` benzersiz indeksi tekrar başvuruya karşı veritabanı düzeyinde koruma sağlar. Doluluk detay sayfasında `kayıt / kontenjan` olarak gösterilir. Eşzamanlı yoğun yükte transaction çakışmasının kullanıcıya daha ayrıntılı ele alınması ileride geliştirilebilir.
+Yönetim denetleyicilerinin tamamı sınıf düzeyinde `[Authorize(Roles = "Admin")]` ile korunur; `Member` rolündeki kullanıcılar `/Identity/Account/AccessDenied` üzerinden `403` alır.
 
-## 5. Admin paneli ve CRUD
+| Yönetim modülü | Yollar | Denetleyici ve Form / ViewModel |
+| --- | --- | --- |
+| Yönetim özeti | `GET /admin` | `AdminController.Index`, `AdminDashboardViewModel.cs` |
+| Kullanıcı listesi | `GET /admin/users` | `AdminController.Users`, `AdminUserRow.cs` (`_userManager.Users` sorgusu; parola özeti/güvenlik damgası içermez) |
+| Takım CRUD | `/admin/teams`, `create`, `{id}/edit`, `{id}/delete` | `AdminController`, `TeamForm.cs` |
+| Proje CRUD | `/admin/projects`, `create`, `{id}/edit`, `{id}/delete` | `AdminController`, `ProjectForm.cs`, `SelectList` (`ViewBag.Teams`) |
+| Etkinlik CRUD | `/admin/events`, `create`, `{id}/edit`, `{id}/delete` | `ContentAdminController`, `EventEditForm.cs` (yerel saat girişi → UTC kayıt; aktif başvuruların altına kontenjan düşürme engeli) |
+| Duyuru CRUD | `/admin/announcements`, `create`, `{id}/edit`, `{id}/delete` | `ContentAdminController`, `AnnouncementForm.cs` (yazar ve yayın tarihi sunucuda atanır) |
+| Başvuru kararları | `/admin/applications`, `events/{id}/status`, `teams/{id}/status` | `ApplicationsAdminController`, `ApplicationsViewModel.cs` (durum filtresi korunarak onay/ret/beklemeye alma; reddedilen etkinlik başvurusunu yeniden onaylarken `Serializable` kontenjan kontrolü) |
 
-`AdminController` sınıfının tamamı `[Authorize(Roles = "Admin")]` ile korunur. `/admin` paneli takım, proje ve bekleyen iki başvuru türünün sayılarını gösterir. Panelde başvuruları onaylama veya reddetme eylemi henüz bulunmaz.
+## 6. Ders slaytlarıyla kod eşleştirmesi (Hafta 2–5)
 
-| Kaynak | Liste | Oluşturma | Düzenleme | Silme |
-| --- | --- | --- | --- | --- |
-| Takım | `GET /admin/teams` | `GET/POST /admin/teams/create` | `GET/POST /admin/teams/{id}/edit` | `POST /admin/teams/{id}/delete` |
-| Proje | `GET /admin/projects` | `GET/POST /admin/projects/create` | `GET/POST /admin/projects/{id}/edit` | `POST /admin/projects/{id}/delete` |
-
-Yazma formları `TeamForm` ve `ProjectForm` doğrulama modellerini kullanır; varlık nesneleri doğrudan form girdisine bağlanmaz. Proje oluşturma ve düzenlemede seçilen takımın gerçekten var olduğu ayrıca denetlenir. POST işlemleri antiforgery doğrulaması gerektirir. Silme butonunda istemci tarafı onay iletişimi vardır ve sunucu yalnızca Admin rolüne izin verir.
-
-Bu panel, Mehmet'e atanan takım/proje CRUD kapsamını karşılar. Etkinlik ve duyuru için Admin form ekranları Tarık'ın planlanan sorumluluğundadır; `Events` CRUD ayrıca Faz 3'te API olarak sağlanır.
-
-## 6. Doğrulama ve faz sınırı
-
-Geçici gerçek PostgreSQL veritabanında Admin girişinin ardından takım ve proje oluşturma, üye kaydı, takım başvurusu, etkinlik başvurusu ve kontenjan sayımı uçtan uca çalıştırıldı. Tekrarlanabilir akış `tests/Smoke.ps1` dosyasındadır. Faz 3, REST API, GitHub bağlantısı ve test kapsamını ayrıntılandırır.
+| Ders haftası ve konusu | Slayttaki kavram / örnek | CORE Portal kod karşılığı |
+| --- | --- | --- |
+| Hafta 2 — Form Doğrulama ve `SelectList` | Data Annotations, `ModelState.IsValid`, `AddModelError`, `SelectList` + `asp-items`, `TempData` | `Models/ProjectForm.cs`, `AdminController.PopulateTeamsAsync`, `Views/Admin/ProjectForm.cshtml`, `_Layout.cshtml` (`TempData["Message"]`) |
+| Hafta 3 — İlişkili Veri ve Sorgular | Foreign key (`TeamId`), Navigation property (`Team`), `Include`, `OrderBy`, `FirstOrDefaultAsync`, `FindAsync` | `Models/Project.cs`, `ProjectsController.Index`, `TeamsController.Details`, `AdminController.EditProject` |
+| Hafta 4 — ASP.NET Core MVC CRUD | Controller/View adlandırma kuralları, `GET`/`POST` action çiftleri, `[ValidateAntiForgeryToken]`, Tag Helpers (`asp-controller`, `asp-action`, `asp-for`) | `Controllers/AdminController.cs`, `Controllers/ContentAdminController.cs`, `Views/Teams/Apply.cshtml` |
+| Hafta 5 — Rol Bazlı Yetkilendirme | `[Authorize]`, `[Authorize(Roles = "Admin")]`, `User.IsInRole("Admin")`, `_userManager.GetUserId(User)`, `_userManager.Users` | `TeamsController.Apply`, `AdminController`, `ApplicationsAdminController`, `Views/Shared/_Layout.cshtml`, `Views/Admin/Users.cshtml` |

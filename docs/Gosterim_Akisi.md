@@ -1,37 +1,49 @@
 # CORE Portal yerel gösterim akışı
 
-Bu akış, projenin çalışan özelliklerini yaklaşık 6–8 dakikada göstermek için hazırlanmıştır. Örnek içerikler gerçek topluluk bilgisi veya yapılmış etkinlik iddiası taşımaz. Haftalık video hazırlıyorsanız o haftanın liderini, işi yapan kişileri ve sonraki haftanın planını ayrıca kendi gerçek ilerlemenize göre açıklayın.
+Bu akış, projenin çalışan özelliklerini ve hocanın ders mimarisiyle eşleşmesini yaklaşık 6–8 dakikada göstermek için hazırlanmıştır. Örnek içerikler gerçek topluluk bilgisi veya yapılmış etkinlik iddiası taşımaz. Haftalık veya final gösterimi yaparken işi yapan kişileri ve kod karşılıklarını kendi cümlelerinizle açıklayın.
 
 ## Gösterimden önce
 
-PowerShell 7 ile proje kökünde `./scripts/Start-LocalDemo.ps1` çalıştırın. Ekranda yazan yerel adresi açın. `.localdemo/current.json` dosyasındaki `AdminEmail`/`AdminPassword` yönetici, `MemberEmail`/`MemberPassword` öğrenci hesabıdır. Bu dosyayı ekran kaydında açmayın; giriş yaparken parola alanı gizli kalsın. Adres yalnızca demo açıkken çalışır. Kayıt öncesinde `./tests/Test-LocalDemo.ps1` ile içeriklerin hazır olduğunu kontrol edebilirsiniz.
+Proje kökünde PowerShell ile `./scripts/Start-LocalDemo.ps1` çalıştırın. Ekranda yazan yerel adresi (`http://127.0.0.1:...`) tarayıcıda açın. `.localdemo/current.json` dosyasındaki `AdminEmail`/`AdminPassword` yönetici, `MemberEmail`/`MemberPassword` öğrenci hesabıdır. Bu dosyayı ekran kaydında açmayın; giriş yaparken parola alanı gizli kalsın. Kayıt öncesinde `./tests/Test-LocalDemo.ps1` ile tüm içerik ve statik dosyaların hazır olduğunu doğrulayabilirsiniz.
 
-## 1 Ana sayfa ve içerik keşfi
+Gerçek CORE topluluk içeriklerini kalıcı PostgreSQL veritabanına yüklemek istediğinizde ise örnek demoyu değil, `scripts/core-real-content.template.json` dosyasını kendi doğruladığınız bilgilerle düzenleyip `scripts/Import-CoreContent.ps1 -ConfirmRealContent` betiğini veya doğrudan Admin panelini kullanın.
 
-Yaklaşık 1 dakika. CORE Portal'ın öğrenci topluluğu için etkinlik, takım, proje ve başvuru süreçlerini bir araya getirdiğini anlatın. Ana sayfadaki 2 takım, 3 proje ve 2 yaklaşan etkinlik sayısını gösterin. Duyuru detayını açın. Bunların veritabanından yüklendiğini, HTML içine sabit yazılmış kartlar olmadığını belirtin.
+## 1 Ana sayfa, görseller ve içerik filtreleme
 
-Takımlar sayfasında Robotik alanını seçin. Projelerde takım ve durum filtresini birlikte kullanın; örneğin Otonom Sistemler + Geliştiriliyor seçimi Kampüs Robotu kaydını gösterir. Etkinliklerde geçmiş filtresine geçip geçmiş örnek kaydı gösterin. Her filtreyi temizleyerek tüm kayıtların yeniden geldiğini gösterin.
+Yaklaşık 1 dakika. CORE Portal'ın öğrenci topluluğu için etkinlik, takım, proje ve başvuru süreçlerini bir araya getirdiğini anlatın. Ana sayfadaki 2 takım, 3 proje ve 2 yaklaşan etkinlik sayısını gösterin. Duyuru detayını açın; duyuru metninin HTML olarak çalıştırılmadığını ve veritabanından yüklendiğini belirtin.
 
-## 2 Öğrenci profili ve başvuru durumu
+Takımlar sayfasında `Robotik` alanını seçin. Projeler sayfasında `Kampüs Robotu` kartındaki proje görselini gösterin ve `Otonom Sistemler + Geliştiriliyor` birleşik filtresini uygulayın. Etkinlikler sayfasında `ASP.NET Core Uygulama Atölyesi` detayına girip afiş görselini ve kontenjan ilerleme çubuğunu (`1 / 30`) gösterin; ardından geçmiş etkinlik filtresini deneyin.
 
-Yaklaşık 1 dakika. Öğrenci hesabıyla giriş yapıp Profilim ekranını açın. Onaylı Otonom Sistemler başvurusu ile bekleyen ASP.NET Core atölyesi başvurusunu gösterin. Takım detayında tekrar başvuru düğmesi yerine mevcut durumun göründüğünü anlatın. Profilde bölüm bilgisini değiştirip kaydedin. Kullanıcının sadece kendi profil ve başvurularına eriştiğini açıklayın.
+## 2 Identity giriş ekranı, öğrenci profili ve başvuru durumu
 
-## 3 Yeni başvuru
+Yaklaşık 1 dakika. Menüdeki `Giriş` bağlantısına tıklayarak adresin dersin 5. haftasındaki `/Identity/Account/Login` (`Areas/Identity`) yapısında açıldığını ve ortak `_Layout.cshtml` temasını kullandığını gösterin. Öğrenci hesabıyla giriş yapıp `Profilim` (`/profile`) ekranını açın. Onaylı `Otonom Sistemler` başvurusu ile bekleyen `ASP.NET Core Uygulama Atölyesi` başvurusunu gösterin. Profilde bölüm bilgisini güncelleyip kaydedin; kullanıcının yalnızca kendi kayıtlarını görebildiğini ve formdan rol değiştiremediğini açıklayın.
 
-Yaklaşık 1 dakika. Öğrenci hesabıyla Yazılım ve Araştırma takımına başvurun. Önce çok kısa motivasyon girerek doğrulama hatasını gösterin; ardından en az 20 karakterlik bir açıklama ve yetkinliklerle gönderin. Yeni başvurunun Beklemede olduğunu gösterin. Form sınıfının tarayıcıdan gelen alanları sınırlandırdığını, kullanıcı/başvuru durumunun sunucuda belirlendiğini açıklayın.
+## 3 Türkçe doğrulama ve yeni takım başvurusu
 
-## 4 Yönetici kararı ve içerik düzenleme
+Yaklaşık 1 dakika. Öğrenci hesabıyla `Yazılım ve Araştırma` takımına başvuru ekranını açın. Önce çok kısa motivasyon girerek Türkçe Data Annotations doğrulama mesajını (`Motivasyon en az 20, en fazla 2000 karakter olmalıdır.`) gösterin; ardından geçerli açıklama ve yetkinliklerle başvuruyu gönderin. `TeamApplicationForm` sınıfının istemciden gelen alanları sınırlandırdığını, `UserId` ve `Pending` durumunun sunucuda atandığını vurgulayın.
 
-Yaklaşık 1–2 dakika. Öğrenci hesabından çıkıp Admin hesabıyla giriş yapın. Yönetim → Başvuruları yönet ekranında Beklemede filtresini seçin. Yeni takım başvurusunu onaylayın; işlemden sonra filtrenin korunduğunu ve kaydın bekleyen listeden çıktığını gösterin. Tümü filtresinde yeni durumu doğrulayın.
+## 4 Yönetici paneli, kullanıcı listesi ve başvuru kararı
 
-Duyuruları yönet ekranında yeni bir örnek duyuru ekleyin, ardından ana sayfada göründüğünü gösterin. Etkinlik yönetiminde bir tarih veya konum düzenlemesini gösterin. Kontenjanın bekleyen/onaylı başvuruları saydığını ve mevcut sayının altına düşürülemediğini açıklayın. Takım veya etkinlik silmenin bağlı başvuruları da sildiğini unutmayın; sunum için eklediğiniz ayrı bir örnek kayıt üzerinde çalışın.
+Yaklaşık 1,5 dakika. Öğrenci hesabından çıkış yapıp Admin hesabıyla giriş yapın. `Yönetim` (`/admin`) panelinden:
+1. **Kullanıcıları görüntüle (`/admin/users`):** Hocanın 5. hafta örneğindeki gibi `_userManager.Users` üzerinden kullanıcıların ad soyad, e-posta, bölüm ve e-posta onay durumuyla (`Evet` / `Hayır`) listelendiğini, parola özeti (`PasswordHash`) gibi hassas alanların modele dahi alınmadığını gösterin.
+2. **Başvuruları yönet (`/admin/applications`):** `Beklemede` filtresini seçip az önce yapılan takım başvurusunu onaylayın; karar sonrasında seçili filtrenin korunduğunu gösterin.
+3. **İçerik ve kontenjan koruması:** Etkinlik düzenleme ekranında kontenjanın mevcut aktif başvuru sayısının altına düşürülemediğini açıklayın.
 
-## 5 Kendi API sistemi
+## 5 Kendi REST API sistemi ve Swagger
 
-Yaklaşık 1 dakika. Admin oturumunu aynı tarayıcı ve aynı adresle sürdürün; `/swagger` adresini açın. GET `/api/events` ile etkinlikleri listeleyin. GET `/api/projects` ile projeleri gösterin. İsterseniz yeni bir etkinliği POST ile oluşturun; tarih UTC `Z` içermelidir. Sonra GET ile okuyup PUT ve DELETE işlemlerini ayrı örnek kayıt üzerinde gösterin. Swagger'ın API'yi yazmadığını, yazılmış controller'lara istek gönderen arayüz olduğunu belirtin.
+Yaklaşık 1 dakika. Admin oturumu açıkken aynı tarayıcıda `/swagger` adresini açın. `GET /api/events` ve `GET /api/projects` uç noktalarını çalıştırın. Yazma uç noktalarının `[Authorize(Roles = "Admin")]` ile korunduğunu; anonim isteklerin `401`, Member isteklerinin `403`, kontenjan ihlallerinin `409` döndürdüğünü belirtin.
 
-## 6 Kod bağlantısı ve kapanış
+## 6 Kod mimarisi ve slayt eşleştirmesiyle kapanış
 
-Yaklaşık 1 dakika. `TeamsController`, `TeamApplicationForm`, `ApplicationDbContext` ve `Views/Teams/Apply.cshtml` dosyalarını açın. Form → Controller → Entity → EF Core → PostgreSQL sırasını kendi cümlelerinizle anlatın. Yorum satırlarını okumak yerine, doğrulama ve benzersiz indeksin hangi problemi çözdüğünü açıklayın. Testlerin rol ayrımı, kontenjan ve iki eşzamanlı başvuru gibi senaryoları kontrol ettiğini; her cihaz/yük/güvenlik durumunu kapsamadığını belirtin.
+Yaklaşık 1,5 dakika. Editörde şu dosyaları kısaca göstererek ders slaytlarıyla eşleştirin:
+- **Hafta 2 (Doğrulama & Model):** `Models/TeamApplicationForm.cs` (Türkçe `[Display]`, `[Required]`, `[StringLength]`) ve `TeamsController.Apply` (`ModelState.IsValid`).
+- **Hafta 3 (EF Core & DI):** `Data/ApplicationDbContext.cs`, `InitialPostgres` migration'ı ve controller'lardaki açık constructor injection (`private readonly ApplicationDbContext _context;`).
+- **Hafta 4 (ASP.NET Core MVC):** `Models/` altındaki ayrı entity, form ve ViewModel dosyaları, `Controllers/TeamsController.cs` ve `Views/Teams/Details.cshtml`.
+- **Hafta 5 (Identity & Yetkilendirme):** `Areas/Identity/Pages/Account/Login.cshtml.cs`, `Data/TurkceIdentityHatalari.cs` (`IdentityErrorDescriber`), `[Authorize(Roles = "Admin")]` ve `AdminController.Users`.
 
-Gösterimden sonra `./scripts/Stop-LocalDemo.ps1` komutu uygulamayı ve örnek PostgreSQL kümesini kapatır, demo değişikliklerini temizler. Bu demo; public GitHub deposu, haftalık kendi hesabınızla katkı, gerçek Drive bağlantısı veya video tesliminin yapıldığı anlamına gelmez.
+Gösterimden sonra `./scripts/Stop-LocalDemo.ps1` komutuyla örnek sunucuyu ve geçici veritabanını kapatıp temizleyin.
+
+## Ders teslim kontrol listesi
+
+- **GitHub Görünürlüğü:** Depo (`https://github.com/akalnmehmet/core_portal`) ders teslim kuralları gereği **Public** olmalı (veya hocanın belirttiği erişim izni verilmiş olmalı) ve her grup üyesinin kendi GitHub hesabından anlamlı katkıları görünmelidir.
+- **Google Drive Bağlantısı:** `README.md` içindeki Drive klasör bağlantısının (`https://drive.google.com/drive/u/0/folders/1KkMXdNWe5kfElBuY7TF9GPU_Kwzv0tej`) gizli sekmede "**Bağlantıya sahip olan herkes görüntüleyebilir**" izniyle açıldığını ve haftalık/final videoları ile güncel belgeleri içerdiğini teslim öncesinde gizli pencereden doğrulayın.
